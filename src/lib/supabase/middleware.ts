@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Route prefixes that require an authenticated user. */
-const PROTECTED_ROUTES = ["/dashboard", "/contest", "/judge"] as const;
+const PROTECTED_ROUTES = ["/dashboard", "/contest", "/judge", "/admin"] as const;
 
 /**
  * Refreshes the Supabase auth session on every request and enforces

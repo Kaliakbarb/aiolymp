@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Gavel, ShieldCheck } from "lucide-react";
+import { ArrowRight, Gavel, ShieldCheck, Settings } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SeedButton } from "@/components/dev/SeedButton";
 import { UserMenu } from "@/components/layout/UserMenu";
@@ -71,6 +71,14 @@ export default async function DashboardPage() {
                 <Link href="/judge">
                   <Gavel className="size-4" />
                   Go to judge dashboard
+                </Link>
+              </Button>
+            )}
+            {role === "admin" && (
+              <Button asChild variant="secondary">
+                <Link href="/admin">
+                  <Settings className="size-4" />
+                  Admin panel
                 </Link>
               </Button>
             )}
