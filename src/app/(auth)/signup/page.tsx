@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { createClient } from "@/lib/supabase/client";
@@ -24,6 +25,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -50,7 +52,7 @@ export default function SignupPage() {
         router.push("/dashboard");
         router.refresh();
       } else {
-        toast.info("Check your email to confirm your account");
+        setSubmitted(true);
       }
     } catch (error) {
       const message =
@@ -59,6 +61,32 @@ export default function SignupPage() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (submitted) {
+    return (
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <div className="mb-1 flex size-10 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600">
+            <CheckCircle2 className="size-5" aria-hidden="true" />
+          </div>
+          <CardTitle>Check your email</CardTitle>
+          <CardDescription>
+            We sent a confirmation link to{" "}
+            <span className="font-medium text-foreground">{email}</span>. Click
+            it to activate your account.
+          </CardDescription>
+        </CardHeader>
+        <CardFooter className="mt-2">
+          <Link
+            href="/login"
+            className="text-sm font-medium text-foreground underline underline-offset-4"
+          >
+            Back to log in
+          </Link>
+        </CardFooter>
+      </Card>
+    );
   }
 
   return (
@@ -105,6 +133,9 @@ export default function SignupPage() {
               onChange={(event) => setPassword(event.target.value)}
               required
             />
+            <p className="text-xs text-muted-foreground">
+              At least 6 characters.
+            </p>
           </div>
           <p className="text-xs text-muted-foreground">
             New accounts are created as students. Judge and admin access is

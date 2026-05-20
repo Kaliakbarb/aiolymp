@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Gavel, ShieldCheck, Settings } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SeedButton } from "@/components/dev/SeedButton";
-import { UserMenu } from "@/components/layout/UserMenu";
+import { AppHeader } from "@/components/layout/AppHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,13 +48,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex h-16 items-center justify-between border-b px-6">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="size-5" />
-          <span className="font-semibold">Process Integrity Monitor</span>
-        </div>
-        <UserMenu displayName={displayName} />
-      </header>
+      <AppHeader displayName={displayName} role={role} />
 
       <main className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -64,25 +58,7 @@ export default async function DashboardPage() {
               Welcome back, {displayName}.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            {isDev && <SeedButton />}
-            {role !== "student" && (
-              <Button asChild variant="secondary">
-                <Link href="/judge">
-                  <Gavel className="size-4" />
-                  Go to judge dashboard
-                </Link>
-              </Button>
-            )}
-            {role === "admin" && (
-              <Button asChild variant="secondary">
-                <Link href="/admin">
-                  <Settings className="size-4" />
-                  Admin panel
-                </Link>
-              </Button>
-            )}
-          </div>
+          {isDev && <SeedButton />}
         </div>
 
         <section className="space-y-3">
