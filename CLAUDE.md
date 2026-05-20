@@ -11,7 +11,7 @@
 - Не замена живому судье
 
 ## Архитектура
-- Next.js 15 App Router + TypeScript strict
+- Next.js 16 App Router + TypeScript strict
 - Supabase (Auth + Postgres + Realtime)
 - Monaco Editor
 - Все анализы на TypeScript внутри Next.js API routes
