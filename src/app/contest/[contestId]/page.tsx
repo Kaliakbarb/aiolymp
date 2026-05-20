@@ -90,11 +90,17 @@ export default async function ContestPage({
                       </span>
                     </div>
                   </div>
-                  <Button asChild size="sm">
-                    <Link href={`/contest/${contestId}/problem/${p.id}`}>
-                      Start
-                    </Link>
-                  </Button>
+                  {ended ? (
+                    <Button size="sm" variant="outline" disabled>
+                      Closed
+                    </Button>
+                  ) : (
+                    <Button asChild size="sm">
+                      <Link href={`/contest/${contestId}/problem/${p.id}`}>
+                        Start
+                      </Link>
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}
