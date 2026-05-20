@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
+import { AnalysisStatus } from "@/components/contest/AnalysisStatus";
 import type { Session } from "@/types/db";
 
 export default async function DonePage({
@@ -45,6 +46,11 @@ export default async function DonePage({
               {minutes} minute{minutes === 1 ? "" : "s"}
             </span>
           </p>
+        )}
+        {sessionId && (
+          <div className="mt-4">
+            <AnalysisStatus sessionId={sessionId} />
+          </div>
         )}
         <Button asChild className="mt-6">
           <Link href={`/contest/${contestId}`}>Back to contest</Link>

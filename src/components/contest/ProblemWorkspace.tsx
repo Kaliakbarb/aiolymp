@@ -87,17 +87,14 @@ export function ProblemWorkspace({
     return () => window.removeEventListener("beforeunload", handler);
   }, []);
 
-  const handleSubmit = useCallback(async () => {
+  const handleSubmit = useCallback(async (code?: string) => {
     if (!sessionId || submitting) return;
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/sessions/${sessionId}`, {
-        method: "PATCH",
+      const res = await fetch(`/api/sessions/${sessionId}/submit`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: "submitted",
-          finished_at: new Date().toISOString(),
-        }),
+        body: JSON.stringify(code !== undefined ? { code } : {}),
       });
       if (!res.ok) throw new Error("Submit failed");
       submittedRef.current = true;
