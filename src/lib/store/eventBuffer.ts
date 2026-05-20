@@ -12,6 +12,11 @@ interface EventBufferState {
   forceFlush: () => void;
 }
 
+// Guards against concurrent flushes: the 2s auto-flush interval and an
+// explicit drain (e.g. on submit) can otherwise both slice the same batch
+// and POST it twice, inserting duplicate events.
+let flushInFlight: Promise<void> | null = null;
+
 export const useEventBuffer = create<EventBufferState>((set, get) => ({
   buffer: [],
   sessionId: null,
@@ -28,22 +33,36 @@ export const useEventBuffer = create<EventBufferState>((set, get) => ({
   now: () => performance.now() - get().sessionStartTs,
 
   flush: async () => {
+    // If a flush is already running, await it instead of starting a second
+    // concurrent POST of the same batch.
+    if (flushInFlight) {
+      await flushInFlight;
+      return;
+    }
+    const run = (async () => {
+      try {
+        const sessionId = get().sessionId;
+        if (sessionId === null || get().buffer.length === 0) {
+          return;
+        }
+        const batch = get().buffer.slice(0, 200);
+        const res = await fetch("/api/events", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, events: batch }),
+        });
+        if (res.ok) {
+          set({ buffer: get().buffer.slice(batch.length) });
+        }
+      } catch {
+        // Network or serialization error — keep buffer intact for retry next tick.
+      }
+    })();
+    flushInFlight = run;
     try {
-      const sessionId = get().sessionId;
-      if (sessionId === null || get().buffer.length === 0) {
-        return;
-      }
-      const batch = get().buffer.slice(0, 200);
-      const res = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session_id: sessionId, events: batch }),
-      });
-      if (res.ok) {
-        set({ buffer: get().buffer.slice(batch.length) });
-      }
-    } catch {
-      // Network or serialization error — keep buffer intact for retry next tick.
+      await run;
+    } finally {
+      flushInFlight = null;
     }
   },
 
