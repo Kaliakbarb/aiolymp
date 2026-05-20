@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { detectLevel1 } from "@/lib/detectors/level1";
+import { detectLevel2 } from "@/lib/detectors/level2";
 import { detectLevel3 } from "@/lib/detectors/level3";
 import type { AnomalyDraft } from "@/types/anomaly";
 import type { CapturedEvent, EventType } from "@/types/events";
@@ -15,6 +16,9 @@ function aggregateV2(anomalies: AnomalyDraft[]): number {
     large_paste: 1.0,
     focus_loss: 0.4,
     burst_typing: 0.5,
+    pace_drift_iet: 0.7,
+    editing_pattern_shift: 0.6,
+    paste_concentration_late: 0.8,
     nrc_divergence: 0.9,
   };
   let acc = 0;
@@ -56,9 +60,10 @@ export async function runAnalysis(
           total_len: row.total_len ?? 0,
         }));
 
-  // Level 1 (hard rules) + Level 3 (NRC/PPM). Level 2 (within-session drift) is not yet implemented.
+  // Level 1 (hard rules) + Level 2 (within-session drift) + Level 3 (NRC/PPM).
   const drafts: AnomalyDraft[] = [
     ...detectLevel1(events),
+    ...detectLevel2(events),
     ...detectLevel3(events),
   ];
 
