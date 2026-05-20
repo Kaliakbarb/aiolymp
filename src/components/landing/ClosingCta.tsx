@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
  */
 export function ClosingCta(): React.JSX.Element {
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 pb-20 sm:pb-24">
+    <section className="mx-auto w-full max-w-6xl px-6 pb-20 duration-500 sm:pb-24 animate-in fade-in slide-in-from-bottom-2">
       <div className="relative isolate overflow-hidden rounded-2xl border border-border bg-card px-8 py-12 text-center ring-1 ring-white/5 sm:px-12 sm:py-16">
         {/* faint dot-grid texture, consistent with the hero motif */}
         <div

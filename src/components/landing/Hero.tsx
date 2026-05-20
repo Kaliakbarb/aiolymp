@@ -14,7 +14,7 @@ import { TelemetryBackdrop } from "./TelemetryBackdrop";
  */
 export function Hero(): React.JSX.Element {
   return (
-    <section className="relative isolate flex flex-col items-center px-6 pt-20 pb-24 text-center sm:pt-28 sm:pb-32">
+    <section className="relative isolate flex flex-col items-center px-6 pt-20 pb-24 text-center duration-500 sm:pt-28 sm:pb-32 animate-in fade-in slide-in-from-bottom-2">
       <TelemetryBackdrop />
 
       <Logo className="text-base text-muted-foreground" />

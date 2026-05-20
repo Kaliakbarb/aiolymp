@@ -118,6 +118,22 @@
   content: none;
 }
 
+/*
+ * Loading shimmer — a slim emerald light traverses a hairline track.
+ * Restrained and fast, in keeping with the monitoring-console aesthetic.
+ */
+@keyframes integrity-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.animate-integrity-shimmer {
+  animation: integrity-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 /* Slim, console-style scrollbars. */
 ::-webkit-scrollbar {
   width: 10px;

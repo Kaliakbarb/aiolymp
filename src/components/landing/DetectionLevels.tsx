@@ -64,7 +64,7 @@ const LEVELS: readonly DetectionLevel[] = [
  */
 export function DetectionLevels(): React.JSX.Element {
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-20 sm:py-24">
+    <section className="mx-auto w-full max-w-6xl px-6 py-20 duration-500 sm:py-24 animate-in fade-in slide-in-from-bottom-2">
       <div className="flex flex-col items-center text-center">
         <span className="font-mono text-xs tracking-wide text-primary">
           DETECTION ENGINE
