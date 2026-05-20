@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Editor from "@monaco-editor/react";
 import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
 import rehypeRaw from "rehype-raw";
@@ -10,6 +9,7 @@ import { Send } from "lucide-react";
 import { toast } from "sonner";
 import "highlight.js/styles/github-dark.css";
 import { Button } from "@/components/ui/button";
+import { CodeEditor } from "@/components/CodeEditor";
 import { cn } from "@/lib/utils/cn";
 import type { Problem } from "@/types/db";
 
@@ -37,7 +37,6 @@ export function ProblemWorkspace({
   contestId: string;
 }) {
   const router = useRouter();
-  const [code, setCode] = useState<string>(STARTERS[problem.language] ?? "");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(problem.time_limit_min * 60);
@@ -133,7 +132,7 @@ export function ProblemWorkspace({
           >
             {formatClock(secondsLeft)}
           </span>
-          <Button size="sm" onClick={handleSubmit} disabled={!sessionId || submitting}>
+          <Button size="sm" onClick={() => handleSubmit()} disabled={!sessionId || submitting}>
             <Send className="size-4" />
             {submitting ? "Submitting…" : "Submit"}
           </Button>
@@ -149,18 +148,11 @@ export function ProblemWorkspace({
           </div>
         </section>
         <section className="w-3/5">
-          <Editor
-            height="100%"
-            theme="vs-dark"
+          <CodeEditor
+            sessionId={sessionId}
             language={problem.language}
-            value={code}
-            onChange={(value) => setCode(value ?? "")}
-            options={{
-              minimap: { enabled: false },
-              fontSize: 14,
-              scrollBeyondLastLine: false,
-              automaticLayout: true,
-            }}
+            initialValue={STARTERS[problem.language] ?? ""}
+            onSubmit={handleSubmit}
           />
         </section>
       </div>
