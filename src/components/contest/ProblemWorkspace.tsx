@@ -110,21 +110,23 @@ export function ProblemWorkspace({
   const lowTime = secondsLeft <= 5 * 60;
 
   return (
-    <div className="flex h-screen flex-col">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
-        <h1 className="truncate text-sm font-semibold">{problem.title}</h1>
-        <div className="flex items-center gap-4">
-          <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            <span className="relative flex size-2.5">
+    <div className="flex h-screen flex-col bg-background">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-card/40 px-4 ring-1 ring-white/5">
+        <h1 className="truncate text-sm font-semibold tracking-tight">
+          {problem.title}
+        </h1>
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-mono text-[11px] tracking-wide text-destructive uppercase">
+            <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-red-500" />
+              <span className="relative inline-flex size-2 rounded-full bg-red-500" />
             </span>
-            Recording active
+            Recording
           </span>
           <span
             className={cn(
-              "font-mono text-sm tabular-nums",
-              lowTime ? "text-destructive" : "text-foreground",
+              "inline-flex items-center rounded-md border border-border bg-background/60 px-2.5 py-1 font-mono text-sm tracking-tight tabular-nums",
+              lowTime ? "border-destructive/30 text-destructive" : "text-foreground",
             )}
           >
             {formatClock(secondsLeft)}
@@ -137,14 +139,14 @@ export function ProblemWorkspace({
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <section className="w-2/5 overflow-y-auto border-r p-6">
+        <section className="w-2/5 overflow-y-auto border-r border-border p-6">
           <div className="prose prose-sm dark:prose-invert max-w-none">
             <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeHighlight]}>
               {problem.statement_md}
             </ReactMarkdown>
           </div>
         </section>
-        <section className="w-3/5">
+        <section className="w-3/5 bg-background">
           <CodeEditor
             sessionId={sessionId}
             language={problem.language}

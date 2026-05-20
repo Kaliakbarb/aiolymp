@@ -15,7 +15,13 @@ function format(ms: number): string {
 }
 
 /** Live countdown to an ISO target timestamp. Renders "Ended" once passed. */
-export function Countdown({ target, className }: { target: string; className?: string }) {
+export function Countdown({
+  target,
+  className,
+}: {
+  target: string;
+  className?: string;
+}) {
   const [remaining, setRemaining] = useState<number | null>(null);
 
   useEffect(() => {
@@ -26,12 +32,37 @@ export function Countdown({ target, className }: { target: string; className?: s
   }, [target]);
 
   if (remaining === null) {
-    return <span className={cn("font-mono tabular-nums", className)}>--:--:--</span>;
+    return (
+      <span
+        className={cn(
+          "font-mono text-sm tracking-tight text-muted-foreground tabular-nums",
+          className,
+        )}
+      >
+        --:--:--
+      </span>
+    );
   }
   if (remaining <= 0) {
-    return <span className={cn("font-mono", className)}>Ended</span>;
+    return (
+      <span
+        className={cn(
+          "font-mono text-sm tracking-tight text-muted-foreground uppercase",
+          className,
+        )}
+      >
+        Ended
+      </span>
+    );
   }
   return (
-    <span className={cn("font-mono tabular-nums", className)}>{format(remaining)}</span>
+    <span
+      className={cn(
+        "font-mono text-sm tracking-tight tabular-nums",
+        className,
+      )}
+    >
+      {format(remaining)}
+    </span>
   );
 }

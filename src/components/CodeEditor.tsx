@@ -111,7 +111,7 @@ export function CodeEditor({
   };
 
   return (
-    <>
+    <div className="h-full overflow-hidden border-l border-border bg-background">
       <Editor
         height="100%"
         theme="vs-dark"
@@ -127,6 +127,6 @@ export function CodeEditor({
         }}
       />
       {sessionId !== null ? <EventCapture sessionId={sessionId} /> : null}
-    </>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { AnalysisStatus } from "@/components/contest/AnalysisStatus";
@@ -32,29 +32,45 @@ export default async function DonePage({
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-6">
-      <div className="flex max-w-sm flex-col items-center text-center">
-        <CheckCircle2 className="size-16 text-emerald-500" />
-        <h1 className="mt-4 text-xl font-semibold">Submitted successfully</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Your solution has been recorded.
-        </p>
-        {minutes !== null && (
-          <p className="mt-4 text-sm">
-            Time on task:{" "}
-            <span className="font-medium">
-              {minutes} minute{minutes === 1 ? "" : "s"}
-            </span>
+    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+      <div className="w-full max-w-sm overflow-hidden rounded-xl border border-border bg-card ring-1 ring-white/5">
+        <div className="flex flex-col items-center px-8 py-9 text-center">
+          <div className="flex size-12 items-center justify-center rounded-full border border-primary/30 bg-primary/10">
+            <CheckCircle2 className="size-6 text-primary" />
+          </div>
+          <h1 className="mt-4 text-lg font-semibold tracking-tight">
+            Submitted
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Your solution has been recorded.
           </p>
-        )}
+
+          {minutes !== null && (
+            <div className="mt-5 flex w-full items-center justify-between rounded-lg border border-border bg-background/60 px-3 py-2.5">
+              <span className="text-xs tracking-wide text-muted-foreground uppercase">
+                Time on task
+              </span>
+              <span className="font-mono text-sm tabular-nums">
+                {minutes} min
+              </span>
+            </div>
+          )}
+        </div>
+
         {sessionId && (
-          <div className="mt-4">
+          <div className="border-t border-border px-8 py-4">
             <AnalysisStatus sessionId={sessionId} />
           </div>
         )}
-        <Button asChild className="mt-6">
-          <Link href={`/contest/${contestId}`}>Back to contest</Link>
-        </Button>
+
+        <div className="border-t border-border bg-muted/30 px-8 py-4">
+          <Button asChild variant="outline" className="w-full">
+            <Link href={`/contest/${contestId}`}>
+              <ArrowLeft className="size-4" />
+              Back to contest
+            </Link>
+          </Button>
+        </div>
       </div>
     </div>
   );

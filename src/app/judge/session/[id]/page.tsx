@@ -29,17 +29,43 @@ function formatStartedAt(isoString: string): string {
   });
 }
 
-function combinedColorClass(combined: number | null): string {
+/** Signal classification for the combined score, per the project color rule. */
+function combinedSignal(combined: number | null): {
+  ringClass: string;
+  textClass: string;
+  trackClass: string;
+  label: string;
+} {
   if (combined === null) {
-    return "border-zinc-700 bg-zinc-800/60 text-zinc-400";
+    return {
+      ringClass: "ring-border",
+      textClass: "text-muted-foreground",
+      trackClass: "stroke-muted-foreground",
+      label: "No score",
+    };
   }
   if (combined < 30) {
-    return "border-emerald-500/40 bg-emerald-500/10 text-emerald-300";
+    return {
+      ringClass: "ring-emerald-500/30",
+      textClass: "text-emerald-400",
+      trackClass: "stroke-emerald-400",
+      label: "Low risk",
+    };
   }
   if (combined < 60) {
-    return "border-amber-500/40 bg-amber-500/10 text-amber-300";
+    return {
+      ringClass: "ring-amber-500/30",
+      textClass: "text-amber-400",
+      trackClass: "stroke-amber-400",
+      label: "Elevated",
+    };
   }
-  return "border-red-500/40 bg-red-500/10 text-red-300";
+  return {
+    ringClass: "ring-red-500/30",
+    textClass: "text-red-400",
+    trackClass: "stroke-red-400",
+    label: "High risk",
+  };
 }
 
 const VERDICT_COLOR: Record<Verdict, string> = {
@@ -47,6 +73,68 @@ const VERDICT_COLOR: Record<Verdict, string> = {
   suspicious: "text-amber-400",
   cheating: "text-red-400",
 };
+
+/** Circular gauge readout for the combined integrity score. */
+function CombinedGauge({ combined }: { combined: number | null }) {
+  const signal = combinedSignal(combined);
+  const display = combined === null ? "—" : String(Math.round(combined));
+  const fraction =
+    combined === null ? 0 : Math.min(1, Math.max(0, combined / 100));
+  const radius = 30;
+  const circumference = 2 * Math.PI * radius;
+  const dash = circumference * fraction;
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 ring-1",
+        signal.ringClass,
+      )}
+    >
+      <div className="relative size-[72px] shrink-0">
+        <svg viewBox="0 0 72 72" className="size-full -rotate-90">
+          <circle
+            cx="36"
+            cy="36"
+            r={radius}
+            fill="none"
+            strokeWidth="6"
+            className="stroke-secondary"
+          />
+          <circle
+            cx="36"
+            cy="36"
+            r={radius}
+            fill="none"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={`${dash} ${circumference}`}
+            className={signal.trackClass}
+          />
+        </svg>
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span
+            className={cn(
+              "font-mono text-2xl leading-none tabular-nums",
+              signal.textClass,
+            )}
+          >
+            {display}
+          </span>
+        </div>
+      </div>
+      <div className="space-y-0.5">
+        <p className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+          Combined
+        </p>
+        <p className={cn("text-sm font-medium", signal.textClass)}>
+          {signal.label}
+        </p>
+        <p className="font-mono text-[10px] text-muted-foreground">/ 100</p>
+      </div>
+    </div>
+  );
+}
 
 function SectionCard({
   step,
@@ -60,15 +148,15 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <Card className="border-zinc-800 bg-zinc-900/60 ring-zinc-800">
-      <CardHeader className="border-b border-zinc-800">
+    <Card className="border-border bg-card ring-white/5">
+      <CardHeader className="border-b border-border">
         <div className="flex items-center gap-3">
-          <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-zinc-800 font-mono text-xs text-zinc-400">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-secondary font-mono text-xs text-muted-foreground ring-1 ring-white/5">
             {step}
           </span>
           <div>
-            <CardTitle className="text-zinc-100">{title}</CardTitle>
-            <p className="text-xs text-zinc-500">{description}</p>
+            <CardTitle className="text-foreground">{title}</CardTitle>
+            <p className="text-xs text-muted-foreground">{description}</p>
           </div>
         </div>
       </CardHeader>
@@ -102,60 +190,57 @@ export default async function JudgeSessionPage({
   const detail = await getJudgeSessionDetail(id);
   if (!detail) notFound();
 
-  const combinedDisplay =
-    detail.combined === null ? "—" : String(Math.round(detail.combined));
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="sticky top-0 z-10 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur">
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-start justify-between gap-4 px-6 py-4">
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-1.5">
             <Link
               href="/judge"
-              className="inline-flex items-center gap-1 text-xs text-zinc-400 transition-colors hover:text-zinc-100"
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
             >
               <ArrowLeft className="size-3.5" />
               Back to sessions
             </Link>
-            <h1 className="truncate text-lg font-semibold text-zinc-100">
+            <h1 className="truncate text-lg font-semibold tracking-tight text-foreground">
               {detail.user_display_name}
             </h1>
-            <p className="truncate text-xs text-zinc-500">
+            <p className="truncate font-mono text-xs text-muted-foreground">
               {detail.user_email ?? "No email on record"}
             </p>
-            <p className="truncate text-sm text-zinc-300">
-              {detail.problem_title}
-              <span className="text-zinc-600"> · </span>
-              <span className="text-zinc-400">{detail.contest_title}</span>
+            <p className="truncate text-sm text-muted-foreground">
+              <span className="text-foreground">{detail.problem_title}</span>
+              <span className="text-muted-foreground"> · </span>
+              <span>{detail.contest_title}</span>
             </p>
-            <p className="text-xs text-zinc-500">
-              Started {formatStartedAt(detail.started_at)}
-              <span className="text-zinc-700"> · </span>
-              Duration{" "}
-              <span className="font-mono text-zinc-400">
-                {formatDuration(detail.duration_sec)}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-muted-foreground">
+              <span>
+                <span className="text-muted-foreground/70">started </span>
+                {formatStartedAt(detail.started_at)}
               </span>
-            </p>
+              <span>
+                <span className="text-muted-foreground/70">duration </span>
+                <span className="text-foreground">
+                  {formatDuration(detail.duration_sec)}
+                </span>
+              </span>
+              <span>
+                <span className="text-muted-foreground/70">v2 </span>
+                <span className="text-foreground">
+                  {detail.v2_final === null
+                    ? "—"
+                    : detail.v2_final.toFixed(2)}
+                </span>
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-col items-end gap-2">
-            <div
-              className={cn(
-                "flex flex-col items-center rounded-xl border px-5 py-2",
-                combinedColorClass(detail.combined),
-              )}
-            >
-              <span className="text-3xl font-bold leading-none tabular-nums">
-                {combinedDisplay}
-              </span>
-              <span className="mt-1 text-[10px] font-medium tracking-wide uppercase opacity-80">
-                Combined
-              </span>
-            </div>
-            <p className="text-xs text-zinc-500">
+            <CombinedGauge combined={detail.combined} />
+            <p className="font-mono text-[11px] text-muted-foreground">
               {detail.review ? (
                 <>
-                  Reviewed:{" "}
+                  reviewed{" "}
                   <span
                     className={cn(
                       "font-medium",
@@ -166,7 +251,7 @@ export default async function JudgeSessionPage({
                   </span>
                 </>
               ) : (
-                <span className="text-zinc-500">Unreviewed</span>
+                <span>unreviewed</span>
               )}
             </p>
           </div>

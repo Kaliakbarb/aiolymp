@@ -43,14 +43,17 @@ export function AnomalyMarker({
   const fill = LEVEL_COLOR[level];
 
   return (
-    <circle
-      cx={cx}
-      cy={cy}
-      r={5}
-      fill={fill}
-      stroke="#f4f4f5"
-      strokeWidth={1.5}
-      style={{ cursor: "pointer" }}
-    />
+    <g style={{ cursor: "pointer" }}>
+      <circle cx={cx} cy={cy} r={9} fill={fill} fillOpacity={0.18} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={4.5}
+        fill={fill}
+        stroke="#0a0a0a"
+        strokeWidth={1.5}
+      />
+      <circle cx={cx} cy={cy} r={1.6} fill="#f4f4f5" fillOpacity={0.85} />
+    </g>
   );
 }

@@ -47,13 +47,13 @@ export default async function DashboardPage() {
   const isDev = process.env.NODE_ENV === "development";
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <AppHeader displayName={displayName} role={role} />
 
       <main className="mx-auto max-w-5xl px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold">Contests</h1>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">Contests</h1>
             <p className="text-sm text-muted-foreground">
               Welcome back, {displayName}.
             </p>
@@ -62,25 +62,63 @@ export default async function DashboardPage() {
         </div>
 
         <section className="space-y-3">
-          <h2 className="text-sm font-medium text-muted-foreground">
-            Active contests
-          </h2>
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-primary"
+            />
+            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              Active contests
+            </h2>
+            <span className="font-mono text-xs text-muted-foreground/70">
+              {active.length}
+            </span>
+          </div>
           {active.length === 0 ? (
-            <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-              No active contests.
-              {isDev ? ' Use "Seed dev data" to create one.' : ""}
-            </p>
+            <div className="rounded-xl border border-dashed border-border bg-card/30 p-10 text-center">
+              <p className="text-sm text-muted-foreground">
+                No active contests.
+              </p>
+              {isDev && (
+                <p className="mt-1 text-xs text-muted-foreground/70">
+                  Use &quot;Seed dev data&quot; to create one.
+                </p>
+              )}
+            </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
               {active.map((c) => (
-                <Card key={c.id} className="flex flex-col">
+                <Card
+                  key={c.id}
+                  className="flex flex-col transition-colors hover:bg-accent/40"
+                >
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      {c.title}
-                      {c.is_demo && <Badge variant="secondary">Demo</Badge>}
+                    <CardTitle className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 truncate">{c.title}</span>
+                      {c.is_demo ? (
+                        <Badge
+                          variant="outline"
+                          className="shrink-0 font-mono text-[10px] tracking-wide uppercase"
+                        >
+                          Demo
+                        </Badge>
+                      ) : (
+                        <Badge
+                          variant="outline"
+                          className="shrink-0 gap-1.5 border-primary/30 font-mono text-[10px] tracking-wide text-primary uppercase"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="size-1.5 rounded-full bg-primary"
+                          />
+                          Active
+                        </Badge>
+                      )}
                     </CardTitle>
                     {c.description && (
-                      <CardDescription>{c.description}</CardDescription>
+                      <CardDescription className="line-clamp-2">
+                        {c.description}
+                      </CardDescription>
                     )}
                   </CardHeader>
                   <CardFooter className="mt-auto">
@@ -98,20 +136,39 @@ export default async function DashboardPage() {
         </section>
 
         {past.length > 0 && (
-          <section className="mt-8 space-y-3">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Past contests
-            </h2>
+          <section className="mt-10 space-y-3">
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-muted-foreground/40"
+              />
+              <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                Past contests
+              </h2>
+              <span className="font-mono text-xs text-muted-foreground/70">
+                {past.length}
+              </span>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {past.map((c) => (
-                <Card key={c.id} className="flex flex-col opacity-60">
+                <Card
+                  key={c.id}
+                  className="flex flex-col opacity-65 transition-opacity hover:opacity-90"
+                >
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      {c.title}
-                      <Badge variant="outline">Ended</Badge>
+                    <CardTitle className="flex items-start justify-between gap-2">
+                      <span className="min-w-0 truncate">{c.title}</span>
+                      <Badge
+                        variant="outline"
+                        className="shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase"
+                      >
+                        Ended
+                      </Badge>
                     </CardTitle>
                     {c.description && (
-                      <CardDescription>{c.description}</CardDescription>
+                      <CardDescription className="line-clamp-2">
+                        {c.description}
+                      </CardDescription>
                     )}
                   </CardHeader>
                   <CardFooter className="mt-auto">

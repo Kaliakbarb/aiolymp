@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,23 +31,37 @@ function formatDuration(durationSec: number | null): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-/** Tailwind classes for the combined-score pill, per the project color rule. */
-function combinedColorClasses(combined: number | null): string {
-  if (combined === null) return "bg-zinc-800 text-zinc-400";
-  if (combined < 30) return "bg-emerald-500/15 text-emerald-400";
-  if (combined < 60) return "bg-amber-500/15 text-amber-400";
-  return "bg-red-500/15 text-red-400";
+/** Tailwind classes for the combined-score signal pill, per the color rule. */
+function combinedPillClasses(combined: number | null): string {
+  if (combined === null) {
+    return "border-border bg-secondary text-muted-foreground";
+  }
+  if (combined < 30) {
+    return "border-emerald-500/40 bg-emerald-500/10 text-emerald-400";
+  }
+  if (combined < 60) {
+    return "border-amber-500/40 bg-amber-500/10 text-amber-400";
+  }
+  return "border-red-500/40 bg-red-500/10 text-red-400";
+}
+
+/** Dot color matching the combined-score signal. */
+function combinedDotColor(combined: number | null): string {
+  if (combined === null) return "bg-muted-foreground";
+  if (combined < 30) return "bg-emerald-400";
+  if (combined < 60) return "bg-amber-400";
+  return "bg-red-400";
 }
 
 /** Tailwind classes for a verdict badge. */
 function verdictColorClasses(verdict: Verdict): string {
   switch (verdict) {
     case "clean":
-      return "bg-emerald-500/15 text-emerald-400";
+      return "border-emerald-500/40 bg-emerald-500/10 text-emerald-400";
     case "suspicious":
-      return "bg-amber-500/15 text-amber-400";
+      return "border-amber-500/40 bg-amber-500/10 text-amber-400";
     case "cheating":
-      return "bg-red-500/15 text-red-400";
+      return "border-red-500/40 bg-red-500/10 text-red-400";
   }
 }
 
@@ -95,32 +110,49 @@ export function SessionsTable({ rows }: SessionsTableProps) {
 
   return (
     <div className="space-y-3">
-      <Input
-        value={query}
-        onChange={(event) => handleSearch(event.target.value)}
-        placeholder="Search by user, problem, or contest…"
-        className="max-w-sm border-zinc-800 bg-zinc-900 text-zinc-100"
-      />
+      <div className="relative max-w-sm">
+        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(event) => handleSearch(event.target.value)}
+          placeholder="Search by user, problem, or contest…"
+          className="border-border bg-card pl-8 text-foreground placeholder:text-muted-foreground"
+        />
+      </div>
 
-      <div className="overflow-hidden rounded-lg border border-zinc-800">
+      <div className="overflow-hidden rounded-lg border border-border bg-card ring-1 ring-white/5">
         <Table>
           <TableHeader>
-            <TableRow className="border-zinc-800 hover:bg-transparent">
-              <TableHead className="text-zinc-400">User</TableHead>
-              <TableHead className="text-zinc-400">Problem</TableHead>
-              <TableHead className="text-zinc-400">Duration</TableHead>
-              <TableHead className="text-zinc-400">Anomalies</TableHead>
-              <TableHead className="text-zinc-400">V2 Score</TableHead>
-              <TableHead className="text-zinc-400">Combined</TableHead>
-              <TableHead className="text-zinc-400">Status</TableHead>
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                User
+              </TableHead>
+              <TableHead className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Problem
+              </TableHead>
+              <TableHead className="text-right font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Duration
+              </TableHead>
+              <TableHead className="text-right font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Anomalies
+              </TableHead>
+              <TableHead className="text-right font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                V2 Score
+              </TableHead>
+              <TableHead className="text-right font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Combined
+              </TableHead>
+              <TableHead className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Status
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {visible.length === 0 ? (
-              <TableRow className="border-zinc-800 hover:bg-transparent">
+              <TableRow className="border-border hover:bg-transparent">
                 <TableCell
                   colSpan={7}
-                  className="py-10 text-center text-zinc-500"
+                  className="py-12 text-center text-sm text-muted-foreground"
                 >
                   No sessions found.
                 </TableCell>
@@ -132,47 +164,71 @@ export function SessionsTable({ rows }: SessionsTableProps) {
                   onClick={() =>
                     router.push(`/judge/session/${row.session_id}`)
                   }
-                  className="cursor-pointer border-zinc-800 hover:bg-zinc-800/60"
+                  className="cursor-pointer border-border transition-colors hover:bg-accent"
                 >
-                  <TableCell className="font-medium text-zinc-100">
+                  <TableCell className="font-medium text-foreground">
                     {row.user_display_name}
                   </TableCell>
-                  <TableCell className="text-zinc-300">
+                  <TableCell className="max-w-[20ch] truncate text-muted-foreground">
                     {row.problem_title}
                   </TableCell>
-                  <TableCell className="tabular-nums text-zinc-300">
+                  <TableCell className="text-right font-mono text-foreground tabular-nums">
                     {formatDuration(row.duration_sec)}
                   </TableCell>
-                  <TableCell className="tabular-nums text-zinc-300">
-                    {row.anomalies_count}
+                  <TableCell className="text-right font-mono tabular-nums">
+                    <span
+                      className={
+                        row.anomalies_count > 0
+                          ? "text-foreground"
+                          : "text-muted-foreground"
+                      }
+                    >
+                      {row.anomalies_count}
+                    </span>
                   </TableCell>
-                  <TableCell className="tabular-nums text-zinc-300">
+                  <TableCell className="text-right font-mono text-muted-foreground tabular-nums">
                     {row.v2_final === null ? "—" : row.v2_final.toFixed(2)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">
                     {row.combined === null ? (
-                      <span className="text-zinc-500">—</span>
+                      <span className="font-mono text-muted-foreground">
+                        —
+                      </span>
                     ) : (
-                      <Badge
-                        className={`tabular-nums ${combinedColorClasses(row.combined)}`}
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs tabular-nums ${combinedPillClasses(
+                          row.combined,
+                        )}`}
                       >
+                        <span
+                          aria-hidden="true"
+                          className={`size-1.5 rounded-full ${combinedDotColor(
+                            row.combined,
+                          )}`}
+                        />
                         {Math.round(row.combined)}
-                      </Badge>
+                      </span>
                     )}
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
                       {row.verdict ? (
-                        <Badge className={verdictColorClasses(row.verdict)}>
+                        <Badge
+                          variant="outline"
+                          className={verdictColorClasses(row.verdict)}
+                        >
                           {verdictLabel(row.verdict)}
                         </Badge>
                       ) : (
-                        <Badge className="bg-zinc-800 text-zinc-400">
+                        <Badge
+                          variant="outline"
+                          className="border-border bg-secondary text-muted-foreground"
+                        >
                           Unreviewed
                         </Badge>
                       )}
                       {row.status !== "submitted" && (
-                        <span className="text-xs text-zinc-500 capitalize">
+                        <span className="font-mono text-[10px] text-muted-foreground capitalize">
                           {row.status}
                         </span>
                       )}
@@ -186,9 +242,9 @@ export function SessionsTable({ rows }: SessionsTableProps) {
       </div>
 
       {filtered.length > PAGE_SIZE && (
-        <div className="flex items-center justify-between text-xs text-zinc-400">
-          <span>
-            Showing {currentPage * PAGE_SIZE + 1}–
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span className="font-mono">
+            {currentPage * PAGE_SIZE + 1}–
             {Math.min((currentPage + 1) * PAGE_SIZE, filtered.length)} of{" "}
             {filtered.length}
           </span>
@@ -201,8 +257,8 @@ export function SessionsTable({ rows }: SessionsTableProps) {
             >
               Previous
             </Button>
-            <span>
-              Page {currentPage + 1} of {pageCount}
+            <span className="font-mono">
+              Page {currentPage + 1} / {pageCount}
             </span>
             <Button
               variant="outline"

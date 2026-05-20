@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  Area,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -36,6 +37,8 @@ const LEVEL_LABEL: Record<1 | 2 | 3, string> = {
   2: "Level 2 — drift",
   3: "Level 3 — NRC/PPM",
 };
+
+const ENVELOPE_COLOR = "#34d399";
 
 interface EnvelopePoint {
   t: number;
@@ -78,33 +81,40 @@ function IntegrityTooltip({
   const metadataEntries = Object.entries(point.metadata);
 
   return (
-    <div className="max-w-xs rounded-lg border border-zinc-700 bg-zinc-900/95 px-3 py-2 text-xs text-zinc-200 shadow-lg">
-      <div className="flex items-center gap-2">
+    <div className="max-w-xs overflow-hidden rounded-lg border border-border bg-popover text-xs text-popover-foreground shadow-lg ring-1 ring-white/5">
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
         <span
           className="inline-block size-2.5 rounded-full"
           style={{ backgroundColor: LEVEL_COLOR[point.level] }}
         />
-        <span className="font-medium text-zinc-100">{point.kind}</span>
+        <span className="font-medium text-foreground">{point.kind}</span>
+        <span className="ml-auto font-mono text-[10px] text-muted-foreground">
+          L{point.level}
+        </span>
       </div>
-      <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-        <dt className="text-zinc-400">severity</dt>
-        <dd className="text-right tabular-nums text-zinc-200">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 px-3 py-2">
+        <dt className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+          severity
+        </dt>
+        <dd className="text-right font-mono text-foreground tabular-nums">
           {point.severity.toFixed(3)}
         </dd>
-        <dt className="text-zinc-400">time</dt>
-        <dd className="text-right tabular-nums text-zinc-200">
+        <dt className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+          time
+        </dt>
+        <dd className="text-right font-mono text-foreground tabular-nums">
           {formatMmSs(point.ts / 1000)}
         </dd>
       </dl>
       {metadataEntries.length > 0 && (
-        <div className="mt-1.5 border-t border-zinc-700 pt-1.5">
+        <div className="border-t border-border px-3 py-2">
           {metadataEntries.map(([key, value]) => (
             <div
               key={key}
               className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5"
             >
-              <span className="text-zinc-500">{key}</span>
-              <span className="truncate text-right text-zinc-300">
+              <span className="font-mono text-muted-foreground">{key}</span>
+              <span className="truncate text-right font-mono text-foreground">
                 {String(value)}
               </span>
             </div>
@@ -185,13 +195,14 @@ export function IntegrityTimeline(props: {
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 overflow-hidden rounded-xl bg-card py-4 text-card-foreground ring-1 ring-foreground/10">
+      <div className="flex flex-col gap-3 overflow-hidden rounded-xl border border-border bg-card py-4 text-card-foreground ring-1 ring-white/5">
         <div className="flex items-baseline justify-between px-4">
-          <h3 className="font-heading text-base leading-snug font-medium">
-            Integrity timeline
+          <h3 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+            Risk envelope
           </h3>
-          <span className="text-xs text-muted-foreground">
-            {anomalies.length} {anomalies.length === 1 ? "anomaly" : "anomalies"}
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
+            {anomalies.length}{" "}
+            {anomalies.length === 1 ? "anomaly" : "anomalies"}
           </span>
         </div>
 
@@ -201,36 +212,81 @@ export function IntegrityTimeline(props: {
               data={envelope}
               margin={{ top: 12, right: 20, bottom: 8, left: 4 }}
             >
-              <CartesianGrid stroke="#27272a" strokeDasharray="3 3" />
+              <defs>
+                <linearGradient
+                  id="riskEnvelopeFill"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop
+                    offset="0%"
+                    stopColor={ENVELOPE_COLOR}
+                    stopOpacity={0.28}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor={ENVELOPE_COLOR}
+                    stopOpacity={0}
+                  />
+                </linearGradient>
+              </defs>
+              <CartesianGrid
+                stroke="oklch(1 0 0 / 6%)"
+                strokeDasharray="3 3"
+                vertical={false}
+              />
               <XAxis
                 dataKey="t"
                 type="number"
                 domain={[0, xMax]}
                 tickFormatter={formatMmSs}
-                stroke="#71717a"
-                tick={{ fill: "#a1a1aa", fontSize: 11 }}
-                tickLine={{ stroke: "#3f3f46" }}
-                axisLine={{ stroke: "#3f3f46" }}
+                stroke="oklch(1 0 0 / 12%)"
+                tick={{
+                  fill: "var(--muted-foreground)",
+                  fontSize: 11,
+                  fontFamily: "var(--font-mono)",
+                }}
+                tickLine={{ stroke: "oklch(1 0 0 / 12%)" }}
+                axisLine={{ stroke: "oklch(1 0 0 / 12%)" }}
               />
               <YAxis
                 type="number"
                 domain={[0, 1]}
-                stroke="#71717a"
-                tick={{ fill: "#a1a1aa", fontSize: 11 }}
-                tickLine={{ stroke: "#3f3f46" }}
-                axisLine={{ stroke: "#3f3f46" }}
+                stroke="oklch(1 0 0 / 12%)"
+                tick={{
+                  fill: "var(--muted-foreground)",
+                  fontSize: 11,
+                  fontFamily: "var(--font-mono)",
+                }}
+                tickLine={{ stroke: "oklch(1 0 0 / 12%)" }}
+                axisLine={{ stroke: "oklch(1 0 0 / 12%)" }}
                 width={36}
               />
               <Tooltip
                 content={<IntegrityTooltip />}
-                cursor={{ stroke: "#52525b", strokeDasharray: "3 3" }}
+                cursor={{
+                  stroke: "var(--muted-foreground)",
+                  strokeDasharray: "3 3",
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="risk"
+                name="V2 risk envelope fill"
+                stroke="none"
+                fill="url(#riskEnvelopeFill)"
+                isAnimationActive={false}
+                legendType="none"
+                tooltipType="none"
               />
               <Line
                 type="monotone"
                 dataKey="risk"
                 name="V2 risk envelope"
-                stroke="#a855f7"
-                strokeWidth={3}
+                stroke={ENVELOPE_COLOR}
+                strokeWidth={2.5}
                 dot={false}
                 activeDot={false}
                 isAnimationActive={false}
@@ -248,12 +304,15 @@ export function IntegrityTimeline(props: {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 px-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0.5 w-5 rounded bg-[#a855f7]" />
+          <span className="flex items-center gap-1.5 font-mono">
+            <span
+              className="inline-block h-0.5 w-5 rounded"
+              style={{ backgroundColor: ENVELOPE_COLOR }}
+            />
             V2 risk envelope
           </span>
           {([1, 2, 3] as const).map((lvl) => (
-            <span key={lvl} className="flex items-center gap-1.5">
+            <span key={lvl} className="flex items-center gap-1.5 font-mono">
               <span
                 className="inline-block size-2.5 rounded-full"
                 style={{ backgroundColor: LEVEL_COLOR[lvl] }}
@@ -270,10 +329,10 @@ export function IntegrityTimeline(props: {
         )}
       </div>
 
-      <div className="flex flex-col gap-3 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 py-4 text-sm text-zinc-200 ring-1 ring-foreground/10">
+      <div className="flex flex-col gap-3 overflow-hidden rounded-xl border border-border bg-card py-4 text-sm text-card-foreground ring-1 ring-white/5">
         <div className="px-4">
-          <h4 className="font-heading text-sm leading-snug font-medium text-zinc-100">
-            Anomaly detail
+          <h4 className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+            Anomaly inspector
           </h4>
         </div>
         <div className="px-4">
@@ -284,50 +343,54 @@ export function IntegrityTimeline(props: {
                   className="inline-block size-3 rounded-full"
                   style={{ backgroundColor: LEVEL_COLOR[selected.level] }}
                 />
-                <span className="font-medium text-zinc-100">
+                <span className="font-medium text-foreground">
                   {selected.kind}
                 </span>
-                <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-400">
+                <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                   {LEVEL_LABEL[selected.level]}
                 </span>
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
-                <dt className="text-zinc-500">severity</dt>
-                <dd className="tabular-nums text-zinc-200">
+                <dt className="font-mono text-muted-foreground">severity</dt>
+                <dd className="font-mono text-foreground tabular-nums">
                   {selected.severity.toFixed(3)}
                 </dd>
-                <dt className="text-zinc-500">time</dt>
-                <dd className="tabular-nums text-zinc-200">
+                <dt className="font-mono text-muted-foreground">time</dt>
+                <dd className="font-mono text-foreground tabular-nums">
                   {formatMmSs(selected.ts / 1000)}
                 </dd>
-                <dt className="text-zinc-500">level</dt>
-                <dd className="tabular-nums text-zinc-200">{selected.level}</dd>
+                <dt className="font-mono text-muted-foreground">level</dt>
+                <dd className="font-mono text-foreground tabular-nums">
+                  {selected.level}
+                </dd>
               </dl>
               <div>
-                <p className="mb-1 text-xs font-medium text-zinc-400">
+                <p className="mb-1 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
                   metadata
                 </p>
                 {Object.keys(selected.metadata).length > 0 ? (
-                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-zinc-800 bg-zinc-950/60 p-2.5 text-xs">
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg border border-border bg-background p-2.5 text-xs">
                     {Object.entries(selected.metadata).map(([key, value]) => (
                       <div
                         key={key}
                         className="col-span-2 grid grid-cols-subgrid"
                       >
-                        <dt className="text-zinc-500">{key}</dt>
-                        <dd className="break-all text-zinc-300">
+                        <dt className="font-mono text-muted-foreground">
+                          {key}
+                        </dt>
+                        <dd className="font-mono break-all text-foreground">
                           {String(value)}
                         </dd>
                       </div>
                     ))}
                   </dl>
                 ) : (
-                  <p className="text-xs text-zinc-500">No metadata.</p>
+                  <p className="text-xs text-muted-foreground">No metadata.</p>
                 )}
               </div>
             </div>
           ) : (
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-foreground">
               Click a marker to inspect an anomaly.
             </p>
           )}

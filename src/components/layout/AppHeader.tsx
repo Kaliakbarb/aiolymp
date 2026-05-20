@@ -20,22 +20,26 @@ export function AppHeader({
   const showAdmin = role === "admin";
 
   return (
-    <header className="flex h-16 items-center justify-between border-b px-6">
-      <div className="flex items-center gap-6">
-        <Link href="/dashboard" aria-label="Integrity dashboard">
+    <header className="flex h-16 items-center justify-between border-b border-border bg-card/40 px-6 ring-1 ring-white/5">
+      <div className="flex items-center gap-7">
+        <Link
+          href="/dashboard"
+          aria-label="Integrity dashboard"
+          className="rounded-md outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary/50"
+        >
           <Logo />
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex items-center gap-1 text-sm">
           <Link
             href="/dashboard"
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             Dashboard
           </Link>
           {showJudge && (
             <Link
               href="/judge"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               Judge
             </Link>
@@ -43,7 +47,7 @@ export function AppHeader({
           {showAdmin && (
             <Link
               href="/admin"
-              className="text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               Admin
             </Link>

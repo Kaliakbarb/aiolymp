@@ -23,18 +23,23 @@ export function ContestFilter({ contests, selected }: ContestFilterProps) {
   }
 
   return (
-    <Select value={selected ?? "all"} onValueChange={handleChange}>
-      <SelectTrigger className="w-64 border-zinc-800 bg-zinc-900 text-zinc-100">
-        <SelectValue placeholder="All contests" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">All contests</SelectItem>
-        {contests.map((contest) => (
-          <SelectItem key={contest.id} value={contest.id}>
-            {contest.title}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex items-center gap-2">
+      <span className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+        Contest
+      </span>
+      <Select value={selected ?? "all"} onValueChange={handleChange}>
+        <SelectTrigger className="w-64 border-border bg-card text-foreground">
+          <SelectValue placeholder="All contests" />
+        </SelectTrigger>
+        <SelectContent className="border-border bg-popover text-popover-foreground">
+          <SelectItem value="all">All contests</SelectItem>
+          {contests.map((contest) => (
+            <SelectItem key={contest.id} value={contest.id}>
+              {contest.title}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }

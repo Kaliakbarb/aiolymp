@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
+import { FileCode2, History } from "lucide-react";
 import type { JudgeSnapshot } from "@/types/judge";
 import {
   Dialog,
@@ -43,7 +44,7 @@ export function CodeSnapshotViewer(
 
   if (snapshots.length === 0 || selected === null) {
     return (
-      <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-8 text-center text-sm text-zinc-500">
+      <div className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
         No snapshots recorded for this session.
       </div>
     );
@@ -60,20 +61,38 @@ export function CodeSnapshotViewer(
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-zinc-300">
-          {headerLabel}
+    <div className="overflow-hidden rounded-lg border border-border bg-card ring-1 ring-white/5">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+        <span className="flex items-center gap-2">
+          <FileCode2 className="size-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">
+            {headerLabel}
+          </span>
+          {isFinal && (
+            <span className="rounded-md border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-primary uppercase">
+              Final
+            </span>
+          )}
+          <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
+            {selected.code.length} chars
+          </span>
         </span>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm">
+              <History className="size-3.5" />
               Browse snapshots
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
-              <DialogTitle>Snapshots</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <History className="size-4 text-muted-foreground" />
+                Snapshots
+                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  {snapshots.length}
+                </span>
+              </DialogTitle>
             </DialogHeader>
             <ul className="flex max-h-[420px] flex-col gap-1 overflow-y-auto">
               {snapshots.map((snapshot, index) => {
@@ -85,19 +104,19 @@ export function CodeSnapshotViewer(
                       onClick={() => handleSelect(snapshot)}
                       className={
                         isSelectedRow
-                          ? "flex w-full items-center justify-between gap-3 rounded-md border border-zinc-600 bg-zinc-800 px-3 py-2 text-left text-sm text-zinc-100"
-                          : "flex w-full items-center justify-between gap-3 rounded-md border border-transparent bg-zinc-900/50 px-3 py-2 text-left text-sm text-zinc-400 hover:border-zinc-700 hover:bg-zinc-800/60 hover:text-zinc-200"
+                          ? "flex w-full items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-left text-sm text-foreground"
+                          : "flex w-full items-center justify-between gap-3 rounded-md border border-transparent bg-card px-3 py-2 text-left text-sm text-muted-foreground transition-colors hover:border-border hover:bg-accent hover:text-foreground"
                       }
                     >
-                      <span className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-zinc-500">
-                          #{index + 1}
+                      <span className="flex items-center gap-2.5">
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                          #{String(index + 1).padStart(2, "0")}
                         </span>
-                        <span className="font-mono">
+                        <span className="font-mono tabular-nums">
                           {formatTimestamp(snapshot.ts)}
                         </span>
                       </span>
-                      <span className="font-mono text-xs text-zinc-500">
+                      <span className="font-mono text-xs text-muted-foreground tabular-nums">
                         {snapshot.code.length} chars
                       </span>
                     </button>
@@ -108,21 +127,19 @@ export function CodeSnapshotViewer(
           </DialogContent>
         </Dialog>
       </div>
-      <div className="overflow-hidden rounded-lg border border-zinc-800">
-        <Editor
-          height="480px"
-          theme="vs-dark"
-          language={language}
-          value={selected.code}
-          options={{
-            readOnly: true,
-            minimap: { enabled: false },
-            fontSize: 13,
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-          }}
-        />
-      </div>
+      <Editor
+        height="480px"
+        theme="vs-dark"
+        language={language}
+        value={selected.code}
+        options={{
+          readOnly: true,
+          minimap: { enabled: false },
+          fontSize: 13,
+          scrollBeyondLastLine: false,
+          automaticLayout: true,
+        }}
+      />
     </div>
   );
 }

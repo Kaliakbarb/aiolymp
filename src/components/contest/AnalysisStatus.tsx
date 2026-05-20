@@ -33,17 +33,21 @@ export function AnalysisStatus({ sessionId }: { sessionId: string }) {
 
   if (done) {
     return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <CheckCircle2 className="size-4 text-emerald-500" />
-        <span>Analysis complete</span>
+      <div className="flex items-center gap-2.5 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2">
+        <CheckCircle2 className="size-4 shrink-0 text-primary" />
+        <span className="font-mono text-xs tracking-wide text-primary uppercase">
+          Analysis complete
+        </span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Loader2 className="size-4 animate-spin" />
-      <span>Analyzing your session…</span>
+    <div className="flex items-center gap-2.5 rounded-lg border border-border bg-background/60 px-3 py-2">
+      <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+      <span className="font-mono text-xs tracking-wide text-muted-foreground uppercase">
+        Analyzing session…
+      </span>
     </div>
   );
 }

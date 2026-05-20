@@ -15,10 +15,10 @@ import {
 import { cn } from "@/lib/utils";
 import type { JudgeReview, Verdict } from "@/types/judge";
 
-const VERDICT_OPTIONS: { value: Verdict; label: string }[] = [
-  { value: "clean", label: "Clean" },
-  { value: "suspicious", label: "Suspicious" },
-  { value: "cheating", label: "Cheating" },
+const VERDICT_OPTIONS: { value: Verdict; label: string; dotClass: string }[] = [
+  { value: "clean", label: "Clean", dotClass: "bg-emerald-400" },
+  { value: "suspicious", label: "Suspicious", dotClass: "bg-amber-400" },
+  { value: "cheating", label: "Cheating", dotClass: "bg-red-400" },
 ];
 
 interface ReviewSuccess {
@@ -93,7 +93,7 @@ export function ReviewForm({
       <div className="space-y-1.5">
         <label
           htmlFor="review-verdict"
-          className="block text-xs font-medium text-zinc-400"
+          className="block font-mono text-[10px] tracking-wider text-muted-foreground uppercase"
         >
           Verdict
         </label>
@@ -104,14 +104,19 @@ export function ReviewForm({
         >
           <SelectTrigger
             id="review-verdict"
-            className="w-full border-zinc-700 bg-zinc-900 text-zinc-100"
+            className="w-full border-border bg-card text-foreground"
           >
             <SelectValue placeholder="Select a verdict" />
           </SelectTrigger>
-          <SelectContent className="border-zinc-700 bg-zinc-900 text-zinc-100">
+          <SelectContent className="border-border bg-popover text-popover-foreground">
             {VERDICT_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
-                {option.label}
+                <span className="flex items-center gap-2">
+                  <span
+                    className={cn("size-2 rounded-full", option.dotClass)}
+                  />
+                  {option.label}
+                </span>
               </SelectItem>
             ))}
           </SelectContent>
@@ -121,10 +126,12 @@ export function ReviewForm({
       <div className="space-y-1.5">
         <label
           htmlFor="review-comment"
-          className="block text-xs font-medium text-zinc-400"
+          className="block font-mono text-[10px] tracking-wider text-muted-foreground uppercase"
         >
           Comment{" "}
-          <span className="font-normal text-zinc-600">(optional)</span>
+          <span className="font-normal lowercase text-muted-foreground/70">
+            (optional)
+          </span>
         </label>
         <textarea
           id="review-comment"
@@ -134,21 +141,23 @@ export function ReviewForm({
           rows={4}
           placeholder="Notes explaining the verdict…"
           className={cn(
-            "w-full min-w-0 resize-y rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-2 text-sm text-zinc-100 transition-colors outline-none",
-            "placeholder:text-zinc-600 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
+            "w-full min-w-0 resize-y rounded-lg border border-border bg-card px-2.5 py-2 text-sm text-foreground transition-colors outline-none",
+            "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
             "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
           )}
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
         {existingReview ? (
-          <p className="text-xs text-zinc-500">
-            Last reviewed{" "}
+          <p className="font-mono text-[11px] text-muted-foreground">
+            last reviewed{" "}
             {new Date(existingReview.reviewed_at).toLocaleString()}
           </p>
         ) : (
-          <span className="text-xs text-zinc-600">Not yet reviewed.</span>
+          <span className="font-mono text-[11px] text-muted-foreground">
+            not yet reviewed
+          </span>
         )}
         <Button type="submit" disabled={submitting || verdict === ""}>
           {submitting ? "Submitting…" : "Submit review"}
