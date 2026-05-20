@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { detectLevel1 } from "@/lib/detectors/level1";
+import { detectLevel3 } from "@/lib/detectors/level3";
 import type { AnomalyDraft } from "@/types/anomaly";
 import type { CapturedEvent, EventType } from "@/types/events";
 
@@ -14,6 +15,7 @@ function aggregateV2(anomalies: AnomalyDraft[]): number {
     large_paste: 1.0,
     focus_loss: 0.4,
     burst_typing: 0.5,
+    nrc_divergence: 0.9,
   };
   let acc = 0;
   for (const a of anomalies) {
@@ -54,8 +56,11 @@ export async function runAnalysis(
           total_len: row.total_len ?? 0,
         }));
 
-  const drafts: AnomalyDraft[] = detectLevel1(events);
-  // Level 2 and Level 3 detectors are added in later phases.
+  // Level 1 (hard rules) + Level 3 (NRC/PPM). Level 2 (within-session drift) is not yet implemented.
+  const drafts: AnomalyDraft[] = [
+    ...detectLevel1(events),
+    ...detectLevel3(events),
+  ];
 
   // Idempotency: clear prior anomalies so re-running analysis cannot duplicate rows.
   await admin.from("anomalies").delete().eq("session_id", sessionId);
