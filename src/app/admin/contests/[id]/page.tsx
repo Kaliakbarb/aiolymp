@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { CreateProblemForm } from "@/components/admin/CreateProblemForm";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionLabel } from "@/components/ui/section-label";
 import type { Contest, Problem } from "@/types/db";
 
 function formatDateTime(value: string): string {
@@ -63,31 +65,40 @@ export default async function AdminContestDetailPage({
       </div>
 
       <section className="mb-8 space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">Problems</h2>
+        <SectionLabel dot count={problems.length}>
+          Problems
+        </SectionLabel>
         {problems.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            No problems in this contest yet. Add one below.
-          </p>
+          <EmptyState
+            icon={Code2}
+            title="No problems yet"
+            description="Add the first problem to this contest with the form below."
+          />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {problems.map((problem, index) => (
-              <Card key={problem.id}>
-                <CardContent className="flex items-center gap-4">
+              <Card
+                key={problem.id}
+                size="sm"
+                style={{ animationDelay: `${index * 55}ms` }}
+                className="animate-card-enter"
+              >
+                <CardContent className="flex items-center gap-3.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-background/60 font-mono text-xs text-muted-foreground tabular-nums">
+                    {(index + 1).toString().padStart(2, "0")}
+                  </span>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs text-muted-foreground">
-                        #{index + 1}
-                      </span>
-                      <span className="font-medium">{problem.title}</span>
-                    </div>
-                    <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <Code2 className="size-3.5" />
+                    <span className="block truncate font-medium">
+                      {problem.title}
+                    </span>
+                    <div className="mt-1 flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded border border-border bg-background/60 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        <Code2 className="size-3" />
                         {problem.language}
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="size-3.5" />
-                        {problem.time_limit_min} min
+                      <span className="inline-flex items-center gap-1 rounded border border-border bg-background/60 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                        <Clock className="size-3" />
+                        {problem.time_limit_min}m
                       </span>
                     </div>
                   </div>

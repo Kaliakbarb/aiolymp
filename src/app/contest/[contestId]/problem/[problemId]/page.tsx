@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { CalendarX2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { ProblemWorkspace } from "@/components/contest/ProblemWorkspace";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { Problem } from "@/types/db";
 
 export default async function ProblemPage({
@@ -37,14 +39,18 @@ export default async function ProblemPage({
 
   if (ended) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-xl font-semibold">This contest has ended</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          You can no longer start this problem.
-        </p>
-        <Button asChild>
-          <Link href={`/contest/${contestId}`}>Back to contest</Link>
-        </Button>
+      <div className="flex min-h-screen items-center justify-center bg-background p-6">
+        <EmptyState
+          icon={CalendarX2}
+          title="This contest has ended"
+          description="You can no longer start this problem."
+          action={
+            <Button asChild size="sm">
+              <Link href={`/contest/${contestId}`}>Back to contest</Link>
+            </Button>
+          }
+          className="max-w-sm"
+        />
       </div>
     );
   }

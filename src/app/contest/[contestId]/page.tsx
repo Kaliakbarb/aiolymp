@@ -6,6 +6,8 @@ import { Countdown } from "@/components/contest/Countdown";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionLabel } from "@/components/ui/section-label";
 import type { Contest, Problem } from "@/types/db";
 
 export default async function ContestPage({
@@ -76,31 +78,25 @@ export default async function ContestPage({
             {contest.description}
           </p>
         )}
-        <div className="mb-3 flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="size-1.5 rounded-full bg-primary"
-          />
-          <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <div className="mb-3">
+          <SectionLabel dot count={problems.length}>
             Problems
-          </h2>
-          <span className="font-mono text-xs text-muted-foreground/70">
-            {problems.length}
-          </span>
+          </SectionLabel>
         </div>
         {problems.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-card/30 p-10 text-center">
-            <p className="text-sm text-muted-foreground">
-              No problems in this contest yet.
-            </p>
-          </div>
+          <EmptyState
+            icon={Code2}
+            title="No problems yet"
+            description="This contest has no problems yet. An admin can add them from the admin panel."
+          />
         ) : (
           <div className="space-y-2.5">
             {problems.map((p, i) => (
               <Card
                 key={p.id}
                 size="sm"
-                className="transition-colors hover:bg-accent/40"
+                style={{ animationDelay: `${i * 55}ms` }}
+                className="transition-colors animate-card-enter hover:bg-accent/40"
               >
                 <CardContent className="flex items-center justify-between gap-4">
                   <div className="flex min-w-0 items-center gap-3.5">

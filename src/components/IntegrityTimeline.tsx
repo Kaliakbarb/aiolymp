@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { MousePointerClick } from "lucide-react";
 import {
   Area,
   CartesianGrid,
@@ -14,6 +15,12 @@ import {
 } from "recharts";
 
 import { AnomalyMarker, type TimelinePoint } from "@/components/AnomalyMarker";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  SIGNAL_COLOR,
+  SIGNAL_ENVELOPE,
+  SIGNAL_LEVEL_LABEL,
+} from "@/lib/signal";
 import type { JudgeAnomaly } from "@/types/judge";
 
 /** Format a number of seconds as `mm:ss`. */
@@ -26,19 +33,9 @@ function formatMmSs(totalSeconds: number): string {
   return `${mm}:${sss}`;
 }
 
-const LEVEL_COLOR: Record<1 | 2 | 3, string> = {
-  1: "#ef4444",
-  2: "#f97316",
-  3: "#a855f7",
-};
-
-const LEVEL_LABEL: Record<1 | 2 | 3, string> = {
-  1: "Level 1 — hard rule",
-  2: "Level 2 — drift",
-  3: "Level 3 — NRC/PPM",
-};
-
-const ENVELOPE_COLOR = "#34d399";
+const LEVEL_COLOR = SIGNAL_COLOR;
+const LEVEL_LABEL = SIGNAL_LEVEL_LABEL;
+const ENVELOPE_COLOR = SIGNAL_ENVELOPE;
 
 interface EnvelopePoint {
   t: number;
@@ -245,7 +242,7 @@ export function IntegrityTimeline(props: {
                 stroke="oklch(1 0 0 / 12%)"
                 tick={{
                   fill: "var(--muted-foreground)",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontFamily: "var(--font-mono)",
                 }}
                 tickLine={{ stroke: "oklch(1 0 0 / 12%)" }}
@@ -257,7 +254,7 @@ export function IntegrityTimeline(props: {
                 stroke="oklch(1 0 0 / 12%)"
                 tick={{
                   fill: "var(--muted-foreground)",
-                  fontSize: 11,
+                  fontSize: 12,
                   fontFamily: "var(--font-mono)",
                 }}
                 tickLine={{ stroke: "oklch(1 0 0 / 12%)" }}
@@ -295,7 +292,7 @@ export function IntegrityTimeline(props: {
                 name="Anomalies"
                 data={markers}
                 dataKey="y"
-                shape={<AnomalyMarker />}
+                shape={<AnomalyMarker selectedTs={selected?.ts} />}
                 onClick={handleMarkerClick}
                 isAnimationActive={false}
               />
@@ -390,9 +387,11 @@ export function IntegrityTimeline(props: {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              Click a marker to inspect an anomaly.
-            </p>
+            <EmptyState
+              icon={MousePointerClick}
+              title="No marker selected"
+              description="Click a point on the risk envelope to inspect that anomaly's severity and metadata."
+            />
           )}
         </div>
       </div>

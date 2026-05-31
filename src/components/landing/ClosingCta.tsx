@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 
 /**
  * Closing CTA band pointing to the live demo.
@@ -26,7 +27,10 @@ export function ClosingCta(): React.JSX.Element {
           }}
         />
 
-        <h2 className="mx-auto max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+        <SectionLabel tone="primary" dot className="justify-center">
+          See it live
+        </SectionLabel>
+        <h2 className="mx-auto mt-3 max-w-xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
           See the monitor catch a paste in real time.
         </h2>
         <p className="mx-auto mt-3 max-w-md text-pretty text-muted-foreground">

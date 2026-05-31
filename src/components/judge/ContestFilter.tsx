@@ -28,7 +28,7 @@ export function ContestFilter({ contests, selected }: ContestFilterProps) {
         Contest
       </span>
       <Select value={selected ?? "all"} onValueChange={handleChange}>
-        <SelectTrigger className="w-64 border-border bg-card text-foreground">
+        <SelectTrigger className="w-44 border-border bg-card text-foreground sm:w-64">
           <SelectValue placeholder="All contests" />
         </SelectTrigger>
         <SelectContent className="border-border bg-popover text-popover-foreground">

@@ -20,7 +20,7 @@ export function Logo(props?: { className?: string }): React.JSX.Element {
       <span>Integrity</span>
       <span
         aria-hidden="true"
-        className="size-2 self-end rounded-full bg-emerald-500"
+        className="size-2 self-end rounded-full bg-primary"
       />
     </span>
   );
@@ -28,14 +28,16 @@ export function Logo(props?: { className?: string }): React.JSX.Element {
 
 /**
  * Inline SVG telemetry mark: an emerald core ringed by two concentric rings,
- * sized in `em` so it scales with the surrounding text.
+ * sized in `em` so it scales with the surrounding text. The outer ring
+ * breathes slowly — a live monitoring ping — and falls still when the OS
+ * "reduce motion" setting is on (handled globally in `globals.css`).
  */
 function SignalPulse(): React.JSX.Element {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      className="size-[1.15em] self-center text-emerald-500"
+      className="size-[1.15em] self-center text-primary"
       fill="none"
     >
       {/* outer ring — faint, the edge of the signal field */}
@@ -46,6 +48,7 @@ function SignalPulse(): React.JSX.Element {
         stroke="currentColor"
         strokeWidth="1.5"
         opacity="0.3"
+        className="animate-integrity-ping"
       />
       {/* inner ring — the active ping */}
       <circle

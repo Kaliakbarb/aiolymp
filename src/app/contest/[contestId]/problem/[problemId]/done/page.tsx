@@ -47,7 +47,7 @@ export default async function DonePage({
 
           {minutes !== null && (
             <div className="mt-5 flex w-full items-center justify-between rounded-lg border border-border bg-background/60 px-3 py-2.5">
-              <span className="text-xs tracking-wide text-muted-foreground uppercase">
+              <span className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
                 Time on task
               </span>
               <span className="font-mono text-sm tabular-nums">

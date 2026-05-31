@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { NavLink } from "@/components/layout/NavLink";
 import { UserMenu } from "@/components/layout/UserMenu";
 import type { Role } from "@/types/db";
 
@@ -20,7 +21,7 @@ export function AppHeader({
   const showAdmin = role === "admin";
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-border bg-card/40 px-6 ring-1 ring-white/5">
+    <header className="flex h-16 items-center justify-between border-b border-border bg-card/80 px-6 ring-1 ring-white/5 backdrop-blur">
       <div className="flex items-center gap-7">
         <Link
           href="/dashboard"
@@ -29,29 +30,10 @@ export function AppHeader({
         >
           <Logo />
         </Link>
-        <nav className="flex items-center gap-1 text-sm">
-          <Link
-            href="/dashboard"
-            className="rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            Dashboard
-          </Link>
-          {showJudge && (
-            <Link
-              href="/judge"
-              className="rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              Judge
-            </Link>
-          )}
-          {showAdmin && (
-            <Link
-              href="/admin"
-              className="rounded-md px-2.5 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              Admin
-            </Link>
-          )}
+        <nav className="flex items-center gap-1">
+          <NavLink href="/dashboard">Dashboard</NavLink>
+          {showJudge && <NavLink href="/judge">Judge</NavLink>}
+          {showAdmin && <NavLink href="/admin">Admin</NavLink>}
         </nav>
       </div>
       <UserMenu displayName={displayName} />

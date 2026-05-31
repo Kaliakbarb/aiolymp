@@ -83,6 +83,16 @@
   --chart-3: oklch(0.63 0.21 25);
   --chart-4: oklch(0.62 0.2 300);
   --chart-5: oklch(0.7 0.13 230);
+  /*
+   * Detection-signal palette — the single source of truth for severity
+   * color. L1 hard rule = red, L2 within-session drift = orange, L3 NRC/PPM
+   * = purple; the risk envelope tracks the emerald primary signal. Charts and
+   * markers read these directly, so no severity color is hardcoded anywhere.
+   */
+  --signal-l1: #ef4444;
+  --signal-l2: #f97316;
+  --signal-l3: #a855f7;
+  --signal-envelope: #34d399;
   --radius: 0.5rem;
   --sidebar: oklch(0.18 0.006 286);
   --sidebar-foreground: oklch(0.967 0.001 286);
@@ -132,6 +142,62 @@
 }
 .animate-integrity-shimmer {
   animation: integrity-shimmer 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/*
+ * Logo signal-pulse — the outer ring of the wordmark glyph breathes slowly,
+ * echoing a live monitoring ping. Restrained: a slow opacity + scale cycle.
+ */
+@keyframes integrity-ping {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.08;
+    transform: scale(1.12);
+  }
+}
+.animate-integrity-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: integrity-ping 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/*
+ * List-item enter — a subtle rise + fade for cards revealed in a list.
+ * Pair with an inline `animation-delay` to stagger a sequence. `both`
+ * fill-mode keeps each item hidden until its delay elapses.
+ */
+@keyframes card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-card-enter {
+  animation: card-enter 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/*
+ * Accessibility — honor the OS "reduce motion" setting. Collapses every
+ * animation and transition (including the keyframes above and Tailwind's
+ * `animate-in` enter motion) so motion-sensitive users get a static UI.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Slim, console-style scrollbars. */

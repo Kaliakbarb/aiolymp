@@ -5,6 +5,10 @@ import Editor, { type Monaco } from "@monaco-editor/react";
 import type { editor } from "monaco-editor";
 import { useEventBuffer } from "@/lib/store/eventBuffer";
 import { EventCapture } from "@/components/EventCapture";
+import {
+  INTEGRITY_MONACO_THEME,
+  defineIntegrityMonacoTheme,
+} from "@/lib/monaco/theme";
 import type { CapturedEvent } from "@/types/events";
 
 interface CodeEditorProps {
@@ -70,7 +74,10 @@ export function CodeEditor({
 
     editorInstance.onDidChangeModelContent((event) => {
       for (const change of event.changes) {
-        if (change.text.length > 5 && change.rangeLength === 0) {
+        // Capture any sizeable insertion. `rangeLength` is NOT checked: a
+        // paste that replaces a selection (e.g. select-all then paste over
+        // the starter code) has rangeLength > 0 and must still be recorded.
+        if (change.text.length > 5) {
           const captured: CapturedEvent = {
             ts: useEventBuffer.getState().now(),
             type: "model_change",
@@ -114,7 +121,8 @@ export function CodeEditor({
     <div className="h-full overflow-hidden border-l border-border bg-background">
       <Editor
         height="100%"
-        theme="vs-dark"
+        theme={INTEGRITY_MONACO_THEME}
+        beforeMount={defineIntegrityMonacoTheme}
         language={language}
         value={code}
         onChange={(value) => setCode(value ?? "")}

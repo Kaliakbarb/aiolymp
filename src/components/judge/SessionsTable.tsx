@@ -123,7 +123,7 @@ export function SessionsTable({ rows }: SessionsTableProps) {
       <div className="overflow-hidden rounded-lg border border-border bg-card ring-1 ring-white/5">
         <Table>
           <TableHeader>
-            <TableRow className="border-border hover:bg-transparent">
+            <TableRow className="border-border bg-muted/40 hover:bg-muted/40">
               <TableHead className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
                 User
               </TableHead>
@@ -158,18 +158,32 @@ export function SessionsTable({ rows }: SessionsTableProps) {
                 </TableCell>
               </TableRow>
             ) : (
-              visible.map((row) => (
+              visible.map((row) => {
+                const open = (): void => {
+                  router.push(`/judge/session/${row.session_id}`);
+                };
+                return (
                 <TableRow
                   key={row.session_id}
-                  onClick={() =>
-                    router.push(`/judge/session/${row.session_id}`)
-                  }
-                  className="cursor-pointer border-border transition-colors hover:bg-accent"
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`Open session for ${row.user_display_name}`}
+                  onClick={open}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      open();
+                    }
+                  }}
+                  className="cursor-pointer border-border transition-colors outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset"
                 >
                   <TableCell className="font-medium text-foreground">
                     {row.user_display_name}
                   </TableCell>
-                  <TableCell className="max-w-[20ch] truncate text-muted-foreground">
+                  <TableCell
+                    title={row.problem_title}
+                    className="max-w-[20ch] truncate text-muted-foreground"
+                  >
                     {row.problem_title}
                   </TableCell>
                   <TableCell className="text-right font-mono text-foreground tabular-nums">
@@ -235,7 +249,8 @@ export function SessionsTable({ rows }: SessionsTableProps) {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))
+                );
+              })
             )}
           </TableBody>
         </Table>
@@ -243,10 +258,12 @@ export function SessionsTable({ rows }: SessionsTableProps) {
 
       {filtered.length > PAGE_SIZE && (
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span className="font-mono">
-            {currentPage * PAGE_SIZE + 1}–
-            {Math.min((currentPage + 1) * PAGE_SIZE, filtered.length)} of{" "}
-            {filtered.length}
+          <span className="font-mono tabular-nums">
+            <span className="text-foreground">
+              {currentPage * PAGE_SIZE + 1}–
+              {Math.min((currentPage + 1) * PAGE_SIZE, filtered.length)}
+            </span>{" "}
+            of {filtered.length}
           </span>
           <div className="flex items-center gap-2">
             <Button
@@ -257,8 +274,10 @@ export function SessionsTable({ rows }: SessionsTableProps) {
             >
               Previous
             </Button>
-            <span className="font-mono">
-              Page {currentPage + 1} / {pageCount}
+            <span className="font-mono tabular-nums">
+              <span className="text-foreground">{currentPage + 1}</span>
+              <span className="text-muted-foreground/50"> / </span>
+              {pageCount}
             </span>
             <Button
               variant="outline"

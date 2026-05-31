@@ -12,12 +12,19 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 interface CreateContestSuccess {
   id: string;
+}
+
+interface FormErrors {
+  title?: string;
+  startsAt?: string;
+  endsAt?: string;
 }
 
 function isCreateContestSuccess(value: unknown): value is CreateContestSuccess {
@@ -35,7 +42,12 @@ export function CreateContestForm(): React.JSX.Element {
   const [description, setDescription] = React.useState("");
   const [startsAt, setStartsAt] = React.useState("");
   const [endsAt, setEndsAt] = React.useState("");
+  const [errors, setErrors] = React.useState<FormErrors>({});
   const [submitting, setSubmitting] = React.useState(false);
+
+  function clearError(field: keyof FormErrors): void {
+    setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
+  }
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>,
@@ -46,24 +58,29 @@ export function CreateContestForm(): React.JSX.Element {
     const trimmedTitle = title.trim();
     const trimmedDescription = description.trim();
 
-    if (trimmedTitle.length === 0) {
-      toast.error("Title is required");
-      return;
-    }
-    if (startsAt === "" || endsAt === "") {
-      toast.error("Start and end times are required");
-      return;
-    }
+    const next: FormErrors = {};
+    if (trimmedTitle.length === 0) next.title = "Title is required.";
+    if (startsAt === "") next.startsAt = "Start time is required.";
+    if (endsAt === "") next.endsAt = "End time is required.";
+
     const start = new Date(startsAt);
     const end = new Date(endsAt);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-      toast.error("Invalid start or end time");
-      return;
+    if (startsAt !== "" && Number.isNaN(start.getTime()))
+      next.startsAt = "Invalid start time.";
+    if (endsAt !== "" && Number.isNaN(end.getTime()))
+      next.endsAt = "Invalid end time.";
+    if (
+      next.startsAt === undefined &&
+      next.endsAt === undefined &&
+      startsAt !== "" &&
+      endsAt !== "" &&
+      end.getTime() <= start.getTime()
+    ) {
+      next.endsAt = "End time must be after the start time.";
     }
-    if (end.getTime() <= start.getTime()) {
-      toast.error("End time must be after the start time");
-      return;
-    }
+
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
 
     setSubmitting(true);
     try {
@@ -111,17 +128,22 @@ export function CreateContestForm(): React.JSX.Element {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="contest-title">Title</Label>
             <Input
               id="contest-title"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                clearError("title");
+              }}
               disabled={submitting}
-              required
               placeholder="Spring Olympiad 2026"
+              aria-invalid={errors.title ? true : undefined}
+              aria-describedby={errors.title ? "contest-title-error" : undefined}
             />
+            <FieldError id="contest-title-error">{errors.title}</FieldError>
           </div>
 
           <div className="space-y-1.5">
@@ -153,10 +175,19 @@ export function CreateContestForm(): React.JSX.Element {
                 id="contest-starts-at"
                 type="datetime-local"
                 value={startsAt}
-                onChange={(event) => setStartsAt(event.target.value)}
+                onChange={(event) => {
+                  setStartsAt(event.target.value);
+                  clearError("startsAt");
+                }}
                 disabled={submitting}
-                required
+                aria-invalid={errors.startsAt ? true : undefined}
+                aria-describedby={
+                  errors.startsAt ? "contest-starts-at-error" : undefined
+                }
               />
+              <FieldError id="contest-starts-at-error">
+                {errors.startsAt}
+              </FieldError>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="contest-ends-at">Ends at</Label>
@@ -164,10 +195,19 @@ export function CreateContestForm(): React.JSX.Element {
                 id="contest-ends-at"
                 type="datetime-local"
                 value={endsAt}
-                onChange={(event) => setEndsAt(event.target.value)}
+                onChange={(event) => {
+                  setEndsAt(event.target.value);
+                  clearError("endsAt");
+                }}
                 disabled={submitting}
-                required
+                aria-invalid={errors.endsAt ? true : undefined}
+                aria-describedby={
+                  errors.endsAt ? "contest-ends-at-error" : undefined
+                }
               />
+              <FieldError id="contest-ends-at-error">
+                {errors.endsAt}
+              </FieldError>
             </div>
           </div>
 

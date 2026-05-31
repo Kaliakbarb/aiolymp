@@ -11,7 +11,7 @@ export default function AuthLayout({
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden p-4">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,color-mix(in_oklch,var(--color-emerald-500)_12%,transparent),transparent)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60rem_40rem_at_50%_-10%,oklch(0.72_0.17_162_/_0.12),transparent)]"
       />
       <div className="flex w-full max-w-sm flex-col items-center gap-6">
         <Link

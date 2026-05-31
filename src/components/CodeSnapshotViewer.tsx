@@ -4,6 +4,11 @@ import { useState } from "react";
 import Editor from "@monaco-editor/react";
 import { FileCode2, History } from "lucide-react";
 import type { JudgeSnapshot } from "@/types/judge";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  INTEGRITY_MONACO_THEME,
+  defineIntegrityMonacoTheme,
+} from "@/lib/monaco/theme";
 import {
   Dialog,
   DialogContent,
@@ -44,9 +49,11 @@ export function CodeSnapshotViewer(
 
   if (snapshots.length === 0 || selected === null) {
     return (
-      <div className="rounded-lg border border-dashed border-border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
-        No snapshots recorded for this session.
-      </div>
+      <EmptyState
+        icon={FileCode2}
+        title="No snapshots recorded"
+        description="No code snapshots were captured during this session."
+      />
     );
   }
 
@@ -129,7 +136,8 @@ export function CodeSnapshotViewer(
       </div>
       <Editor
         height="480px"
-        theme="vs-dark"
+        theme={INTEGRITY_MONACO_THEME}
+        beforeMount={defineIntegrityMonacoTheme}
         language={language}
         value={selected.code}
         options={{

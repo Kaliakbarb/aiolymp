@@ -42,7 +42,7 @@ export function StartDemoButton(): React.JSX.Element {
       onClick={() => {
         void handleStart();
       }}
-      className="h-12 rounded-xl bg-emerald-500 px-8 text-base font-semibold text-emerald-950 shadow-lg shadow-emerald-500/25 transition-all hover:bg-emerald-400 hover:shadow-emerald-400/40 focus-visible:ring-emerald-400/50 disabled:opacity-70"
+      className="h-12 rounded-xl px-8 text-base font-semibold shadow-lg shadow-primary/25 transition-all hover:bg-primary/90 hover:shadow-primary/40 disabled:opacity-70"
     >
       {loading ? "Starting…" : "Start demo session"}
     </Button>

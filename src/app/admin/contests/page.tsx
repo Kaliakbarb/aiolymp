@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, CalendarRange } from "lucide-react";
+import { ArrowRight, CalendarRange, ScrollText } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { CreateContestForm } from "@/components/admin/CreateContestForm";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionLabel } from "@/components/ui/section-label";
 import type { Contest } from "@/types/db";
 
 function formatDateTime(value: string): string {
@@ -24,8 +26,8 @@ export default async function AdminContestsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold">Contests</h1>
+      <div className="mb-6 space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">Contests</h1>
         <p className="text-sm text-muted-foreground">
           Create contests and manage their problems.
         </p>
@@ -36,22 +38,27 @@ export default async function AdminContestsPage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-muted-foreground">
+        <SectionLabel dot count={contests.length}>
           All contests
-        </h2>
+        </SectionLabel>
         {contests.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-            No contests yet. Create your first one above.
-          </p>
+          <EmptyState
+            icon={ScrollText}
+            title="No contests yet"
+            description="Create your first contest with the form above."
+          />
         ) : (
           <div className="space-y-3">
-            {contests.map((contest) => (
+            {contests.map((contest, i) => (
               <Link
                 key={contest.id}
                 href={`/admin/contests/${contest.id}`}
                 className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <Card className="transition-colors hover:bg-muted/40">
+                <Card
+                  style={{ animationDelay: `${i * 55}ms` }}
+                  className="transition-colors animate-card-enter hover:bg-muted/40"
+                >
                   <CardContent className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">

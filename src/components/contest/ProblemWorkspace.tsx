@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import "highlight.js/styles/github-dark.css";
 import { Button } from "@/components/ui/button";
 import { CodeEditor } from "@/components/CodeEditor";
+import { useEventBuffer } from "@/lib/store/eventBuffer";
 import { cn } from "@/lib/utils/cn";
 import type { Problem } from "@/types/db";
 
@@ -91,6 +92,14 @@ export function ProblemWorkspace({
     if (!sessionId || submitting) return;
     setSubmitting(true);
     try {
+      // Drain every buffered event into the DB before submitting, so the
+      // analysis pipeline sees the complete event set — including the last
+      // keystrokes and pastes captured in the final flush window.
+      for (let i = 0; i < 10; i += 1) {
+        if (useEventBuffer.getState().buffer.length === 0) break;
+        await useEventBuffer.getState().flush();
+      }
+
       const res = await fetch(`/api/sessions/${sessionId}/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -118,15 +127,17 @@ export function ProblemWorkspace({
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-mono text-[11px] tracking-wide text-destructive uppercase">
             <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-red-500" />
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-destructive opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-destructive" />
             </span>
             Recording
           </span>
           <span
             className={cn(
-              "inline-flex items-center rounded-md border border-border bg-background/60 px-2.5 py-1 font-mono text-sm tracking-tight tabular-nums",
-              lowTime ? "border-destructive/30 text-destructive" : "text-foreground",
+              "inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-sm tracking-tight tabular-nums",
+              lowTime
+                ? "border-destructive/40 bg-destructive/10 text-destructive"
+                : "border-border bg-background/60 text-foreground",
             )}
           >
             {formatClock(secondsLeft)}

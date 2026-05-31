@@ -95,7 +95,10 @@ export function ReviewForm({
           htmlFor="review-verdict"
           className="block font-mono text-[10px] tracking-wider text-muted-foreground uppercase"
         >
-          Verdict
+          Verdict{" "}
+          <span aria-hidden className="text-destructive">
+            *
+          </span>
         </label>
         <Select
           value={verdict === "" ? undefined : verdict}
@@ -129,7 +132,7 @@ export function ReviewForm({
           className="block font-mono text-[10px] tracking-wider text-muted-foreground uppercase"
         >
           Comment{" "}
-          <span className="font-normal lowercase text-muted-foreground/70">
+          <span className="font-normal lowercase text-muted-foreground">
             (optional)
           </span>
         </label>

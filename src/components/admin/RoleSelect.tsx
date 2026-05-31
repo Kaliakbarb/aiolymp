@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Select,
@@ -55,21 +56,32 @@ export function RoleSelect({ userId, currentRole }: RoleSelectProps) {
   }
 
   return (
-    <Select
-      value={currentRole}
-      onValueChange={handleChange}
-      disabled={pending}
-    >
-      <SelectTrigger className="w-36" aria-label="Change user role">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {ROLES.map((role) => (
-          <SelectItem key={role} value={role} className="capitalize">
-            {role}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex items-center justify-end gap-2">
+      {pending ? (
+        <Loader2
+          className="size-3.5 shrink-0 animate-spin text-muted-foreground"
+          aria-hidden
+        />
+      ) : null}
+      <Select
+        value={currentRole}
+        onValueChange={handleChange}
+        disabled={pending}
+      >
+        <SelectTrigger
+          className="w-full capitalize sm:w-36"
+          aria-label="Change user role"
+        >
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {ROLES.map((role) => (
+            <SelectItem key={role} value={role} className="capitalize">
+              {role}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }

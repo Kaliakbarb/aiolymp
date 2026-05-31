@@ -9,6 +9,7 @@ export interface JudgeSessionRow {
   contest_id: string;
   contest_title: string;
   duration_sec: number | null;
+  finished_at: string | null;
   anomalies_count: number;
   v2_final: number | null;
   combined: number | null;

@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
-import { Gavel } from "lucide-react";
+import { CheckCircle2, Clock, Gavel, ListChecks, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getContests, getJudgeSessions } from "@/lib/judge/queries";
 import { ContestFilter } from "@/components/judge/ContestFilter";
 import { SessionsTable } from "@/components/judge/SessionsTable";
+import { SectionLabel } from "@/components/ui/section-label";
+import { StatTile } from "@/components/ui/stat-tile";
 import { UserMenu } from "@/components/layout/UserMenu";
 import type { Role } from "@/types/db";
 
@@ -67,43 +69,41 @@ export default async function JudgePage({ searchParams }: JudgePageProps) {
           <ContestFilter contests={contests} selected={contest} />
         </div>
 
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatTile label="Total" value={sessions.length} />
-          <StatTile label="Pending" value={pending} accent="amber" />
-          <StatTile label="Reviewed" value={reviewed} accent="emerald" />
-          <StatTile label="Contests" value={contests.length} />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatTile
+            label="Total"
+            value={sessions.length}
+            icon={ListChecks}
+            hint="submitted attempts"
+          />
+          <StatTile
+            label="Pending"
+            value={pending}
+            accent="amber"
+            icon={Clock}
+            hint="awaiting a verdict"
+          />
+          <StatTile
+            label="Reviewed"
+            value={reviewed}
+            accent="primary"
+            icon={CheckCircle2}
+            hint="verdict recorded"
+          />
+          <StatTile
+            label="Contests"
+            value={contests.length}
+            icon={Trophy}
+            hint="in scope"
+          />
+        </div>
+
+        <div className="mt-8 mb-3 border-t border-border pt-6">
+          <SectionLabel dot>Session log</SectionLabel>
         </div>
 
         <SessionsTable rows={sessions} />
       </main>
-    </div>
-  );
-}
-
-function StatTile({
-  label,
-  value,
-  accent,
-}: {
-  label: string;
-  value: number;
-  accent?: "amber" | "emerald";
-}) {
-  const valueColor =
-    accent === "amber"
-      ? "text-amber-400"
-      : accent === "emerald"
-        ? "text-primary"
-        : "text-foreground";
-
-  return (
-    <div className="rounded-lg border border-border bg-card px-4 py-3 ring-1 ring-white/5">
-      <p className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-        {label}
-      </p>
-      <p className={`mt-1 font-mono text-2xl leading-none ${valueColor}`}>
-        {value}
-      </p>
     </div>
   );
 }

@@ -51,10 +51,17 @@ export function Hero(): React.JSX.Element {
         <Button asChild size="lg" variant="outline" className="px-5">
           <Link href="/login">Log in</Link>
         </Button>
-        <Button asChild size="lg" variant="ghost" className="px-5">
-          <Link href="/signup">Sign up</Link>
-        </Button>
       </div>
+
+      <p className="mt-4 text-sm text-muted-foreground">
+        New here?{" "}
+        <Link
+          href="/signup"
+          className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+        >
+          Create an account
+        </Link>
+      </p>
 
       <p className="mt-6 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
         <ShieldCheck className="size-3.5 text-primary" aria-hidden="true" />

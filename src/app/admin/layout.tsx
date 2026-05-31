@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/Logo";
+import { NavLink } from "@/components/layout/NavLink";
 import { UserMenu } from "@/components/layout/UserMenu";
 import type { Role } from "@/types/db";
 
@@ -37,28 +37,18 @@ export default async function AdminLayout({
   const displayName = profile?.display_name ?? user.email ?? "User";
 
   return (
-    <div className="min-h-screen">
-      <header className="flex h-16 items-center justify-between border-b px-6">
+    <div className="min-h-screen bg-background">
+      <header className="flex h-16 items-center justify-between border-b border-border bg-card/80 px-6 ring-1 ring-white/5 backdrop-blur">
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <Logo />
-            <span className="text-sm font-medium text-muted-foreground">
+            <span className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
               Admin
             </span>
           </div>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link
-              href="/admin/contests"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Contests
-            </Link>
-            <Link
-              href="/admin/users"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Users
-            </Link>
+          <nav className="flex items-center gap-1">
+            <NavLink href="/admin/contests">Contests</NavLink>
+            <NavLink href="/admin/users">Users</NavLink>
           </nav>
         </div>
         <UserMenu displayName={displayName} />

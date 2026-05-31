@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ShieldCheck } from "lucide-react";
 
+import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 import type { JudgeAnomaly } from "@/types/judge";
 
@@ -87,11 +88,10 @@ function AnomalyCard({ anomaly }: { anomaly: JudgeAnomaly }) {
       <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2">
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs",
+            "rounded-md border px-2 py-0.5 font-mono text-xs",
             meta.badgeClass,
           )}
         >
-          <span className={cn("size-1.5 rounded-full", meta.dotClass)} />
           {anomaly.kind}
         </span>
         <span className="font-mono text-xs text-muted-foreground tabular-nums">
@@ -109,7 +109,7 @@ function AnomalyCard({ anomaly }: { anomaly: JudgeAnomaly }) {
           <SeverityMeter pct={severityPct} meterClass={meta.meterClass} />
         </div>
         {metadataEntries.length > 0 && (
-          <dl className="grid gap-1 rounded-md border border-border bg-card p-2 text-xs">
+          <dl className="grid gap-1.5 rounded-md border border-border bg-card p-2.5 text-xs">
             {metadataEntries.map(([key, value]) => (
               <div
                 key={key}
@@ -193,9 +193,11 @@ export function AnomalyList({
 }): React.JSX.Element {
   if (anomalies.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-        No anomalies detected.
-      </p>
+      <EmptyState
+        icon={ShieldCheck}
+        title="No anomalies detected"
+        description="This session shows no integrity anomalies across any of the three detection levels."
+      />
     );
   }
 

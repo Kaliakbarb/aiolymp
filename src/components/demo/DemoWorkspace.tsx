@@ -10,6 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Logo } from "@/components/Logo";
 import { EventCapture } from "@/components/EventCapture";
 import { useEventBuffer } from "@/lib/store/eventBuffer";
+import {
+  INTEGRITY_MONACO_THEME,
+  defineIntegrityMonacoTheme,
+} from "@/lib/monaco/theme";
 import type { CapturedEvent } from "@/types/events";
 import { CheatingSimulator } from "@/components/demo/CheatingSimulator";
 
@@ -196,21 +200,21 @@ export function DemoWorkspace({ sessionId }: DemoWorkspaceProps) {
   const busy = submitting || simulating;
 
   return (
-    <div className="flex h-screen flex-col bg-zinc-950 text-zinc-100">
+    <div className="flex h-screen flex-col bg-background text-foreground">
       <EventCapture sessionId={sessionId} />
 
-      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-zinc-800 bg-zinc-900/60 px-4">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-card/40 px-4 ring-1 ring-white/5">
         <div className="flex items-center gap-3">
           <Logo />
-          <Badge className="border-emerald-400/40 bg-emerald-400/15 text-emerald-300 uppercase tracking-wider">
-            Demo Mode
+          <Badge className="border border-primary/40 bg-primary/10 font-mono tracking-wider text-primary uppercase">
+            Demo mode
           </Badge>
         </div>
         <div className="flex items-center gap-4">
-          <span className="flex items-center gap-2 text-xs text-zinc-400">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-500 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-red-500" />
+          <span className="inline-flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-2.5 py-1 font-mono text-[11px] tracking-wide text-destructive uppercase">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-destructive opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-destructive" />
             </span>
             Recording
           </span>
@@ -218,7 +222,7 @@ export function DemoWorkspace({ sessionId }: DemoWorkspaceProps) {
             size="sm"
             onClick={() => void handleSubmit()}
             disabled={busy}
-            className="bg-emerald-500 text-emerald-950 hover:bg-emerald-400"
+            className="hover:bg-primary/90"
           >
             <Send className="size-4" />
             {submitting ? "Submitting…" : "Submit"}
@@ -227,27 +231,31 @@ export function DemoWorkspace({ sessionId }: DemoWorkspaceProps) {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <section className="flex w-2/5 flex-col gap-4 overflow-y-auto border-r border-zinc-800 p-6">
+        <section className="flex w-2/5 flex-col gap-4 overflow-y-auto border-r border-border p-6">
           <div>
-            <h1 className="text-lg font-semibold text-zinc-100">FizzBuzz</h1>
-            <p className="mt-1 text-xs text-zinc-500">Warm-up problem</p>
+            <h1 className="text-lg font-semibold text-foreground">FizzBuzz</h1>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">
+              Warm-up problem
+            </p>
           </div>
-          <div className="space-y-3 text-sm leading-relaxed text-zinc-300">
+          <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
             <p>
-              Given a single integer <code className="rounded bg-zinc-800 px-1 py-0.5 text-emerald-300">n</code>,
-              print the integers from <code className="rounded bg-zinc-800 px-1 py-0.5 text-emerald-300">1</code> to{" "}
-              <code className="rounded bg-zinc-800 px-1 py-0.5 text-emerald-300">n</code> (inclusive), one per line,
+              Given a single integer <code className="rounded bg-secondary px-1 py-0.5 font-mono text-primary">n</code>,
+              print the integers from <code className="rounded bg-secondary px-1 py-0.5 font-mono text-primary">1</code> to{" "}
+              <code className="rounded bg-secondary px-1 py-0.5 font-mono text-primary">n</code> (inclusive), one per line,
               applying these rules:
             </p>
-            <ul className="list-disc space-y-1 pl-5 text-zinc-300">
-              <li>If the number is divisible by both 3 and 5, print <strong className="text-zinc-100">FizzBuzz</strong>.</li>
-              <li>Otherwise, if it is divisible by 3, print <strong className="text-zinc-100">Fizz</strong>.</li>
-              <li>Otherwise, if it is divisible by 5, print <strong className="text-zinc-100">Buzz</strong>.</li>
+            <ul className="list-disc space-y-1 pl-5">
+              <li>If the number is divisible by both 3 and 5, print <strong className="font-medium text-foreground">FizzBuzz</strong>.</li>
+              <li>Otherwise, if it is divisible by 3, print <strong className="font-medium text-foreground">Fizz</strong>.</li>
+              <li>Otherwise, if it is divisible by 5, print <strong className="font-medium text-foreground">Buzz</strong>.</li>
               <li>Otherwise, print the number itself.</li>
             </ul>
-            <div className="rounded-lg border border-zinc-800 bg-zinc-900/70 p-3">
-              <p className="text-xs font-medium text-zinc-400">Example — n = 15</p>
-              <pre className="mt-1 font-mono text-xs leading-relaxed text-zinc-300">
+            <div className="rounded-lg border border-border bg-card p-3 ring-1 ring-white/5">
+              <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+                Example — n = 15
+              </p>
+              <pre className="mt-1.5 font-mono text-xs leading-relaxed text-foreground/80">
 {`1
 2
 Fizz
@@ -275,10 +283,11 @@ FizzBuzz`}
           />
         </section>
 
-        <section className="w-3/5">
+        <section className="w-3/5 border-l border-border">
           <Editor
             height="100%"
-            theme="vs-dark"
+            theme={INTEGRITY_MONACO_THEME}
+            beforeMount={defineIntegrityMonacoTheme}
             language="python"
             value={code}
             onChange={handleEditorChange}

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { SectionLabel } from "@/components/ui/section-label";
 import { DemoTimeline } from "@/components/demo/DemoTimeline";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { JudgeAnomaly } from "@/types/judge";
@@ -192,23 +193,23 @@ export default async function DemoResultPage({
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-zinc-950 px-6 py-16 text-zinc-100">
+    <main className="relative min-h-screen overflow-hidden bg-background px-6 py-16 text-foreground">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_0%,rgba(16,185,129,0.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_0%,oklch(0.72_0.17_162_/_0.16),transparent_70%)]"
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col gap-10">
         <header className="flex flex-col items-center gap-4 text-center">
           <Logo className="text-xl" />
-          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium tracking-wide text-emerald-300 uppercase">
-            <span className="size-1.5 rounded-full bg-emerald-400" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs tracking-wide text-primary uppercase">
+            <span className="size-1.5 rounded-full bg-primary" />
             Demo session
           </span>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Analysis complete
           </h1>
-          <p className="max-w-lg text-sm text-zinc-400">
+          <p className="max-w-lg text-sm text-pretty text-muted-foreground">
             Here is everything the integrity monitor observed during this
             session — replayed signal by signal.
           </p>
@@ -217,12 +218,12 @@ export default async function DemoResultPage({
         <DemoTimeline anomalies={anomalies} durationSec={durationSec} />
 
         {/* Detection list */}
-        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 sm:p-8">
-          <h2 className="mb-4 text-sm font-semibold tracking-wide text-emerald-300 uppercase">
+        <section className="rounded-2xl border border-border bg-card/60 p-6 ring-1 ring-white/5 sm:p-8">
+          <SectionLabel count={anomalies.length} className="mb-4">
             Detections
-          </h2>
+          </SectionLabel>
           {anomalies.length === 0 ? (
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-muted-foreground">
               No suspicious patterns detected.
             </p>
           ) : (
@@ -230,11 +231,11 @@ export default async function DemoResultPage({
               {anomalies.map((anomaly) => (
                 <li
                   key={anomaly.id}
-                  className="flex items-start gap-3 text-sm text-zinc-200"
+                  className="flex items-start gap-3 text-sm text-foreground"
                 >
                   <span
                     aria-hidden
-                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-400"
+                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary ring-1 ring-primary/20"
                   >
                     ✓
                   </span>
@@ -246,26 +247,26 @@ export default async function DemoResultPage({
         </section>
 
         {/* Score */}
-        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 text-center">
-          <h2 className="text-sm font-semibold tracking-wide text-emerald-300 uppercase">
-            Integrity Score
-          </h2>
+        <section className="rounded-2xl border border-border bg-card/60 p-8 text-center ring-1 ring-white/5">
+          <SectionLabel className="justify-center">
+            Integrity score
+          </SectionLabel>
           {hasScore ? (
             <>
               <p className={`mt-3 text-7xl font-bold tabular-nums ${scoreColor}`}>
                 {combinedScore}
-                <span className="text-2xl font-medium text-zinc-500">
+                <span className="text-2xl font-medium text-muted-foreground">
                   {" "}
                   / 100
                 </span>
               </p>
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-2 text-xs text-muted-foreground">
                 Lower is cleaner — higher scores indicate stronger evidence of
                 suspicious behavior.
               </p>
             </>
           ) : (
-            <p className="mt-4 text-2xl font-semibold text-zinc-400">
+            <p className="mt-4 text-2xl font-semibold text-muted-foreground">
               Score pending
             </p>
           )}
@@ -273,18 +274,14 @@ export default async function DemoResultPage({
 
         {/* Actions */}
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button
-            asChild
-            size="lg"
-            className="h-11 rounded-xl bg-emerald-500 px-6 font-semibold text-emerald-950 hover:bg-emerald-400"
-          >
+          <Button asChild size="lg" className="h-11 rounded-xl px-6 font-semibold">
             <Link href="/demo">Run another demo</Link>
           </Button>
           <Button
             asChild
             variant="outline"
             size="lg"
-            className="h-11 rounded-xl border-zinc-700 px-6"
+            className="h-11 rounded-xl px-6"
           >
             <Link href="/">Back to home</Link>
           </Button>

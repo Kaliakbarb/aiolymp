@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Trophy } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SeedButton } from "@/components/dev/SeedButton";
 import { AppHeader } from "@/components/layout/AppHeader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionLabel } from "@/components/ui/section-label";
 import {
   Card,
   CardDescription,
@@ -62,35 +64,26 @@ export default async function DashboardPage() {
         </div>
 
         <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="size-1.5 rounded-full bg-primary"
-            />
-            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Active contests
-            </h2>
-            <span className="font-mono text-xs text-muted-foreground/70">
-              {active.length}
-            </span>
-          </div>
+          <SectionLabel dot tone="primary" count={active.length}>
+            Active contests
+          </SectionLabel>
           {active.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border bg-card/30 p-10 text-center">
-              <p className="text-sm text-muted-foreground">
-                No active contests.
-              </p>
-              {isDev && (
-                <p className="mt-1 text-xs text-muted-foreground/70">
-                  Use &quot;Seed dev data&quot; to create one.
-                </p>
-              )}
-            </div>
+            <EmptyState
+              icon={Trophy}
+              title="No active contests"
+              description={
+                isDev
+                  ? 'Use "Seed dev data" above to create one.'
+                  : "There are no contests open right now — check back soon."
+              }
+            />
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
-              {active.map((c) => (
+              {active.map((c, i) => (
                 <Card
                   key={c.id}
-                  className="flex flex-col transition-colors hover:bg-accent/40"
+                  style={{ animationDelay: `${i * 60}ms` }}
+                  className="flex flex-col transition-colors animate-card-enter hover:bg-accent/40"
                 >
                   <CardHeader>
                     <CardTitle className="flex items-start justify-between gap-2">
@@ -137,18 +130,9 @@ export default async function DashboardPage() {
 
         {past.length > 0 && (
           <section className="mt-10 space-y-3">
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-muted-foreground/40"
-              />
-              <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Past contests
-              </h2>
-              <span className="font-mono text-xs text-muted-foreground/70">
-                {past.length}
-              </span>
-            </div>
+            <SectionLabel dot count={past.length}>
+              Past contests
+            </SectionLabel>
             <div className="grid gap-4 sm:grid-cols-2">
               {past.map((c) => (
                 <Card

@@ -2,6 +2,7 @@ import { ScanLine, GitCompareArrows, Binary } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { SectionLabel } from "@/components/ui/section-label";
 
 /**
  * One detection level. Each level's signal color is fixed by the product:
@@ -66,9 +67,7 @@ export function DetectionLevels(): React.JSX.Element {
   return (
     <section className="mx-auto w-full max-w-6xl px-6 py-20 duration-500 sm:py-24 animate-in fade-in slide-in-from-bottom-2">
       <div className="flex flex-col items-center text-center">
-        <span className="font-mono text-xs tracking-wide text-primary">
-          DETECTION ENGINE
-        </span>
+        <SectionLabel tone="primary">Detection engine</SectionLabel>
         <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
           Three levels, each catching what the level below it misses.
         </h2>

@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -37,6 +38,12 @@ interface CreateProblemSuccess {
   id: string;
 }
 
+interface FormErrors {
+  title?: string;
+  statementMd?: string;
+  timeLimit?: string;
+}
+
 function isCreateProblemSuccess(value: unknown): value is CreateProblemSuccess {
   return (
     typeof value === "object" &&
@@ -56,7 +63,12 @@ export function CreateProblemForm({
   const [statementMd, setStatementMd] = React.useState("");
   const [language, setLanguage] = React.useState(DEFAULT_LANGUAGE);
   const [timeLimit, setTimeLimit] = React.useState(DEFAULT_TIME_LIMIT);
+  const [errors, setErrors] = React.useState<FormErrors>({});
   const [submitting, setSubmitting] = React.useState(false);
+
+  function clearError(field: keyof FormErrors): void {
+    setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
+  }
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>,
@@ -66,20 +78,17 @@ export function CreateProblemForm({
 
     const trimmedTitle = title.trim();
     const trimmedStatement = statementMd.trim();
-
-    if (trimmedTitle.length === 0) {
-      toast.error("Title is required");
-      return;
-    }
-    if (trimmedStatement.length === 0) {
-      toast.error("Statement is required");
-      return;
-    }
     const parsedTimeLimit = Number.parseInt(timeLimit, 10);
-    if (!Number.isFinite(parsedTimeLimit) || parsedTimeLimit < 1) {
-      toast.error("Time limit must be at least 1 minute");
-      return;
-    }
+
+    const next: FormErrors = {};
+    if (trimmedTitle.length === 0) next.title = "Title is required.";
+    if (trimmedStatement.length === 0)
+      next.statementMd = "Statement is required.";
+    if (!Number.isFinite(parsedTimeLimit) || parsedTimeLimit < 1)
+      next.timeLimit = "Time limit must be at least 1 minute.";
+
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
 
     setSubmitting(true);
     try {
@@ -127,17 +136,22 @@ export function CreateProblemForm({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="problem-title">Title</Label>
             <Input
               id="problem-title"
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                setTitle(event.target.value);
+                clearError("title");
+              }}
               disabled={submitting}
-              required
               placeholder="Two Sum"
+              aria-invalid={errors.title ? true : undefined}
+              aria-describedby={errors.title ? "problem-title-error" : undefined}
             />
+            <FieldError id="problem-title-error">{errors.title}</FieldError>
           </div>
 
           <div className="space-y-1.5">
@@ -145,17 +159,27 @@ export function CreateProblemForm({
             <textarea
               id="problem-statement"
               value={statementMd}
-              onChange={(event) => setStatementMd(event.target.value)}
+              onChange={(event) => {
+                setStatementMd(event.target.value);
+                clearError("statementMd");
+              }}
               disabled={submitting}
-              required
               rows={8}
               placeholder="Describe the problem in Markdown…"
+              aria-invalid={errors.statementMd ? true : undefined}
+              aria-describedby={
+                errors.statementMd ? "problem-statement-error" : undefined
+              }
               className={cn(
                 "w-full min-w-0 resize-y rounded-lg border border-input bg-transparent px-2.5 py-2 font-mono text-sm transition-colors outline-none",
                 "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
                 "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50",
+                "aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
               )}
             />
+            <FieldError id="problem-statement-error">
+              {errors.statementMd}
+            </FieldError>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -185,10 +209,19 @@ export function CreateProblemForm({
                 type="number"
                 min={1}
                 value={timeLimit}
-                onChange={(event) => setTimeLimit(event.target.value)}
+                onChange={(event) => {
+                  setTimeLimit(event.target.value);
+                  clearError("timeLimit");
+                }}
                 disabled={submitting}
-                required
+                aria-invalid={errors.timeLimit ? true : undefined}
+                aria-describedby={
+                  errors.timeLimit ? "problem-time-limit-error" : undefined
+                }
               />
+              <FieldError id="problem-time-limit-error">
+                {errors.timeLimit}
+              </FieldError>
             </div>
           </div>
 

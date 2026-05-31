@@ -152,6 +152,7 @@ export async function getJudgeSessions(
         contest_id: problem?.contest_id ?? "",
         contest_title: contest?.title ?? "",
         duration_sec: computeDurationSec(row.started_at, row.finished_at),
+        finished_at: row.finished_at,
         anomalies_count: row.anomalies?.length ?? 0,
         v2_final: result?.v2_final ?? null,
         combined: result?.combined ?? null,
@@ -164,9 +165,17 @@ export async function getJudgeSessions(
       ? mapped.filter((row) => row.contest_id === contestId)
       : mapped;
 
-    return filtered.sort(
-      (a, b) => (b.combined ?? -1) - (a.combined ?? -1),
-    );
+    // Unreviewed sessions first (a fresh submission needs a verdict and must
+    // be easy to find), then newest submission first within each group.
+    return filtered.sort((a, b) => {
+      const aPending = a.verdict === null ? 0 : 1;
+      const bPending = b.verdict === null ? 0 : 1;
+      if (aPending !== bPending) return aPending - bPending;
+      return (
+        new Date(b.finished_at ?? 0).getTime() -
+        new Date(a.finished_at ?? 0).getTime()
+      );
+    });
   } catch {
     return [];
   }

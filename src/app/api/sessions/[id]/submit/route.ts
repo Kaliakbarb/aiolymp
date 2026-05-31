@@ -1,4 +1,4 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { runAnalysis } from "@/lib/detectors/runAnalysis";
@@ -73,14 +73,14 @@ export async function POST(request: Request, { params }: RouteContext) {
       .insert({ session_id: id, ts, code: parsed.data.code });
   }
 
-  // Run analysis after the response is flushed.
-  after(async () => {
-    try {
-      await runAnalysis(id);
-    } catch {
-      /* background work, swallow */
-    }
-  });
+  // Run analysis inline, before responding, so the result reflects the
+  // complete event set the client flushed just before submitting. Analysis
+  // is best-effort — a failure here must not fail the submit itself.
+  try {
+    await runAnalysis(id);
+  } catch {
+    /* analysis is best-effort; the session is still submitted */
+  }
 
   return NextResponse.json({ ok: true });
 }
